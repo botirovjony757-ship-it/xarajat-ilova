@@ -40,7 +40,7 @@ button{cursor:pointer}button:active{transform:scale(.98)}button:disabled{opacity
 .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}
 svg{display:block;margin:0 auto 8px;width:180px;height:180px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{flex:1;border:0;background:none;color:var(--mut);padding:6px 0;font-size:11px;white-space:pre-line;line-height:1.5;border-radius:12px}
+nav button{flex:1;min-width:0;border:0;background:none;color:var(--mut);padding:6px 0;font-size:11px;white-space:pre-line;line-height:1.5;border-radius:12px}
 nav button::first-line{font-size:20px}
 nav button[aria-pressed=true]{color:var(--acc);background:var(--soft);font-weight:700}
 .edit{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
@@ -61,6 +61,7 @@ details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:point
 <div id="status" class="card mut">Yuklanmoqda…</div>
 
 <section id="home" hidden>
+  <button type="button" class="card warn" id="gwarn" hidden style="width:100%;text-align:left"></button>
   <div class="hero"><small>Shu oy qoldiq</small><div class="big" id="hbal"></div>
     <div class="pair"><div><small>Kirim</small><span id="hin"></span></div><div><small>Chiqim</small><span id="hout"></span></div></div>
     <div class="pair"><div><small>Menga qaytarishi kerak</small><span id="hlent"></span></div><div><small>Shartnomadan qolgan</small><span id="hdeal"></span></div></div></div>
@@ -130,6 +131,20 @@ details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:point
     <div id="dmsg" class="mut" role="status"></div>
   </form>
   <div id="dlist"></div>
+</section>
+<section id="goal" hidden>
+  <div class="card"><div class="mut">Shu oy rejalar uchun yig'ish kerak</div><div class="big" id="gsum"></div></div>
+  <form id="gadd" class="card">
+    <div class="row" style="margin-bottom:8px"><input id="gwho" placeholder="Maqsad: Turkiyaga sayohat" autocomplete="off" maxlength="60"></div>
+    <div class="row" style="margin-bottom:8px"><input id="gamount" inputmode="decimal" placeholder="Qancha kerak" autocomplete="off"></div>
+    <label class="mut" for="gmonth">Qaysi oyga</label>
+    <div class="row" style="margin:4px 0 8px"><input id="gmonth" type="month"></div>
+    <label class="mut" for="gday">Har oyning nechanchi kuni eslatsin (1–28)</label>
+    <div class="row" style="margin:4px 0 8px"><input id="gday" inputmode="numeric" value="5"></div>
+    <div class="row"><button class="pri" style="flex:1">Reja tuzish</button></div>
+    <div id="gmsg" class="mut" role="status"></div>
+  </form>
+  <div id="glist"></div>
 </section>
 </main>
 <nav hidden id="nav"></nav>
@@ -245,7 +260,7 @@ function calendarLink(x,today){
 // Qarz (lent) va shartnoma (deal): bir xil tuzilma, payments — qaytgan yoki to'langan qismlar
 const got=x=>(x.payments||[]).reduce((s,y)=>s+y.amount,0);
 const dmy=d=>d.split("-").reverse().join(".");
-const NAV={home:"➕\nKiritish",report:"📊\nHisobot",remind:"⏰\nEslatma",lent:"🤝\nQarz",deal:"📄\nShartnoma"};
+const NAV={home:"➕\nKiritish",report:"📊\nHisobot",remind:"⏰\nEslatma",lent:"🤝\nQarz",deal:"📄\nShartnoma",goal:"🎯\nReja"};
 const badge=(t,n)=>{$("nav").querySelector("[data-t="+t+"]").textContent=NAV[t]+(n?" 🔴"+n:"")};
 let taking=null;
 
@@ -398,6 +413,63 @@ function renderAdvice(entries,cur,today){
   for(const t of tips)box.append(el("p","• "+t));
 }
 
+// Reja (goal): yig'ilgan pul kartada/qo'lda qoladi, shuning uchun xarajat yoki qoldiqqa ta'sir qilmaydi
+const MON=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const mIdx=m=>+m.slice(0,4)*12+ +m.slice(5,7)-1;
+function goalPlan(x,today){
+  const have=got(x),left=Math.max(0,x.amount-have),now=today.slice(0,7);
+  const months=Math.max(1,mIdx(x.month)-mIdx(now));
+  const thisMonth=(x.payments||[]).filter(y=>y.at.slice(0,7)===now).reduce((s,y)=>s+y.amount,0);
+  // oylik ulush: oy boshidagi qoldiq qolgan oylarga teng bo'linadi
+  const quota=Math.ceil((x.amount-(have-thisMonth))/months);
+  return{have,left,months,quota,due:Math.max(0,Math.min(left,quota-thisMonth)),late:left>0&&mIdx(x.month)<=mIdx(now)};
+}
+// Kalendarda har oyning tanlangan kuni, maqsad oyigacha
+function goalLink(x,quota,today){
+  let y=+today.slice(0,4),m=+today.slice(5,7)-1;
+  if(x.day<+today.slice(8))m++;
+  const first=new Date(Date.UTC(y,m,x.day)).toISOString().slice(0,10),count=mIdx(x.month)-mIdx(first);
+  if(count<1)return null;
+  const d=first.replace(/-/g,"");
+  return "https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:"Yig'ish: "+x.who+" — "+fmt(quota),
+    details:"Maqsad: "+fmt(x.amount),dates:d+"T090000/"+d+"T091500",ctz:"Asia/Tashkent",recur:"RRULE:FREQ=MONTHLY;COUNT="+count});
+}
+let saving=null;
+function goalCard(x,today){
+  const g=goalPlan(x,today),m=$("gmsg"),card=el("div",null,"card"),head=el("div",null,"head");
+  head.append(el("span","🎯 "+x.who),el("span",g.left?fmt(x.amount):"✅ yig'ildi",g.left?"":"good"));
+  const bar=el("div",null,"bar"),f=el("i");f.style.width=Math.min(100,g.have/x.amount*100)+"%";bar.append(f);
+  card.append(head,bar,el("div","Yig'ildi: "+fmt(g.have)+" · Qoldi: "+fmt(g.left),"mut"),el("div","Muddat: "+MON[+x.month.slice(5)-1]+" "+x.month.slice(0,4),"mut"));
+  if(g.left){
+    card.append(el("div",g.late?"Muddat keldi, "+fmt(g.left)+" yetmayapti.":"Har oy "+fmt(g.quota)+" · "+g.months+" oy qoldi","mut"),
+      el("div",g.due?"⚠️ Bu oy yana "+fmt(g.due)+" yig'ing":"✅ Bu oylik ulush yig'ildi",g.due?"warn":"good"));
+    const link=goalLink(x,g.quota,today);
+    if(link){const a=el("a","🔔 Har oy telefonda eslatsin","cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
+  for(const y of x.payments||[])card.append(el("div","• "+dmy(y.at.slice(0,10))+" — "+fmt(y.amount),"mut"));
+  const acts=el("div",null,"acts");
+  if(g.left){const b=el("button","Yig'dim","pri");b.type="button";b.onclick=()=>{saving=saving===x.id?null:x.id;render()};acts.append(b)}
+  if(x.payments?.length){const u=el("button","Oxirgisini bekor qilish");u.type="button";u.onclick=()=>save(col.doc(x.id).update({payments:x.payments.slice(0,-1)}),m);acts.append(u)}
+  const del=el("button","O'chirish","bad");del.type="button";
+  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent="Rostdanmi?"}};
+  acts.append(del);card.append(acts);
+  if(saving===x.id&&g.left){const form=el("form",null,"acts"),inp=el("input"),ok=el("button","Saqlash","pri");
+    inp.inputMode="decimal";inp.value=g.due||Math.min(g.left,g.quota);inp.setAttribute("aria-label","Summa");inp.style.flex="2";
+    form.onsubmit=async e=>{e.preventDefault();const p=parseAmount(inp.value);if(!p){m.textContent="Summani yozing.";return}
+      saving=null;if(await save(col.doc(x.id).update({payments:[...(x.payments||[]),{amount:p.a,at:nowT()}]}),m))m.textContent=x.who+": "+fmt(p.a)+" yig'ildi."};
+    form.append(inp,ok);card.append(form)}
+  return card;
+}
+function renderGoals(today){
+  const all=items.filter(x=>x.kind==="goal").sort((a,b)=>a.month.localeCompare(b.month));
+  const open=all.map(x=>[x,goalPlan(x,today)]).filter(([,g])=>g.due);
+  const total=fmt(open.reduce((s,[,g])=>s+g.due,0));
+  $("gsum").textContent=total;
+  $("glist").replaceChildren(...all.map(x=>goalCard(x,today)));
+  if(!all.length)$("glist").append(el("div","Hali reja yo'q.","card mut"));
+  $("gwarn").hidden=!open.length;
+  $("gwarn").textContent="⚠️ Rejangiz uchun bu oy "+total+" yig'ish kerak: "+open.map(([x])=>x.who).join(", ");
+  badge("goal",open.length);
+}
 function render(){
   renderCards();
   const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
@@ -430,6 +502,7 @@ function render(){
   renderAdvice(entries,cur,today);
   entryList($("all"),cur);
   renderBooks(entries,today);
+  renderGoals(today);
   const rem=items.filter(x=>x.kind==="reminder"&&!x.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $("rlist").replaceChildren();
   let soon=0;
@@ -449,7 +522,7 @@ function seg(box,list,get,set){
   for(const [k,label] of list){const b=el("button",label);b.type="button";b.dataset.t=k;b.setAttribute("aria-pressed",k===get());
     b.onclick=()=>{set(k);for(const o of box.children)o.setAttribute("aria-pressed",o.dataset.t===k);openId=null;show();render()};box.append(b)}
 }
-const show=()=>{for(const t of["home","report","remind","lent","deal"])$(t).hidden=t!==tab};
+const show=()=>{for(const t of["home","report","remind","lent","deal","goal"])$(t).hidden=t!==tab};
 
 let kind="expense";
 const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
@@ -566,6 +639,14 @@ $("radd").onsubmit=async e=>{
   cb=q=>{$("status").hidden=true;$("nav").hidden=false;items=q.docs.map(d=>d.data());show();render()};
   seg($("period"),[["bugun","Bugun"],["hafta","Hafta"],["oy","Oy"],["hammasi","Hammasi"]],()=>period,k=>period=k);
   seg($("nav"),Object.entries(NAV),()=>tab,k=>tab=k);
+  $("gwarn").onclick=()=>{$("nav").querySelector("[data-t=goal]").click()};
+  $("gadd").onsubmit=async e=>{e.preventDefault();const m=$("gmsg"),who=$("gwho").value.trim(),p=parseAmount($("gamount").value),month=$("gmonth").value,day=+$("gday").value;
+    m.className="bad";
+    if(!who||!p)return m.textContent="Maqsad va summani yozing.";
+    if(!/^\d{4}-\d{2}$/.test(month)||month<=nowT().slice(0,7))return m.textContent="Kelgusi oylardan birini tanlang.";
+    if(!(day>=1&&day<=28&&Number.isInteger(day)))return m.textContent="Kun 1 dan 28 gacha bo'lsin.";
+    m.className="mut";
+    if(await save(col.add({kind:"goal",who,amount:p.a,month,day,payments:[],at:nowT()}),m)){$("gadd").reset();m.textContent="Reja tuzildi."}};
   $("cadd").onsubmit=async e=>{e.preventDefault();const name=$("cname").value.trim(),t=$("cbal").value.trim(),p=parseAmount(t),m=$("cmsg");
     if(!name||!(p||t==="0")){m.textContent="Karta nomi va qoldiqni yozing.";return}
     if(/\d{8,}/.test(name.replace(/\s/g,""))){m.textContent="Karta raqamini yozmang, faqat nom yozing.";return}
