@@ -126,13 +126,13 @@ function entryList(box,list){
   for(const x of list){
     const b=el("button",null,"item");b.type="button";
     const left=el("div");const inc=x.kind==="income";
-    left.append(el("div",(inc?"💰 ":icon(x.category)+" ")+x.category),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.pay?" · "+(x.pay==="karta"?"💳 karta":"💵 naqd"):"")+(x.note?" · "+x.note:""),"mut"));
+    left.append(el("div",(inc?"💰 ":x.kind==="repay"?"🤝 ":icon(x.category)+" ")+x.category),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.pay?" · "+payLabel[x.pay]:"")+(x.note?" · "+x.note:""),"mut"));
     b.append(left,el("b",(inc?"+":"")+fmt(x.amount),inc?"good":""));
     b.onclick=()=>{openId=openId===x.id?null:x.id;render()};
     box.append(b);
     if(openId===x.id){
       const ed=el("div",null,"edit");
-      if(!inc){const s=el("select");s.setAttribute("aria-label","Kategoriya");
+      if(x.kind==="expense"){const s=el("select");s.setAttribute("aria-label","Kategoriya");
         const names=[...new Set([...Object.keys(CATS),x.category,"boshqa"])];
         for(const n of names)s.append(new Option(icon(n)+" "+n,n,false,n===x.category));
         s.onchange=()=>save(col.doc(x.id).update({category:s.value}),$("msg"));ed.append(s)}
@@ -143,6 +143,32 @@ function entryList(box,list){
   }
 }
 
+let paying=null,borrowing=false;
+const payLabel={naqd:"💵 naqd",karta:"💳 karta",qarz:"🤝 qarz olib"};
+// Eslatma to'langanda yozuv qo'shiladi. Olingan qarzni qaytarish "repay": xarajat ikkinchi marta sanalmaydi
+async function payReminder(x,way,from,due){
+  const note=x.note||"eslatma",m=$("rmsg");m.className="mut";
+  const data=x.debt?{kind:"repay",category:"qarz qaytarildi"}:{kind:"expense",category:x.note?classify(x.note):"qarz"};
+  paying=null;
+  if(!await save(col.add({...data,amount:x.amount,note:from?note+" (qarz: "+from+")":note,pay:way,at:nowT()}),m))return;
+  if(from&&!await save(col.add({kind:"reminder",debt:true,amount:x.amount,due,note:"Qarzni qaytarish: "+from,paid:false,at:nowT()}),m))return;
+  if(await save(col.doc(x.id).update({paid:true}),m))m.textContent=from?"To'landi. Qarzni qaytarish eslatmasi qo'shildi.":"To'landi deb yozildi.";
+}
+function payPanel(x){
+  const box=el("div",null,"edit");
+  box.append(el("div","Nimadan to'landi?","mut"));box.firstChild.style.width="100%";
+  for(const [way,label] of [["naqd","💵 Naqd"],["karta","💳 Karta"],...(x.debt?[]:[["qarz","🤝 Qarz olib"]])]){
+    const b=el("button",label);b.type="button";
+    b.onclick=()=>{if(way==="qarz"){borrowing=true;render()}else payReminder(x,way)};box.append(b)}
+  if(borrowing&&!x.debt){
+    const who=el("input"),when=el("input"),ok=el("button","Saqlash","pri");
+    who.placeholder="Kimdan qarz oldingiz?";who.style.flex="1 1 100%";when.type="date";when.setAttribute("aria-label","Qaytarish sanasi");when.style.flex="1";ok.type="button";
+    ok.onclick=()=>{if(!who.value.trim()||!when.value){$("rmsg").textContent="Kimdan va qaytarish sanasini yozing.";$("rmsg").className="bad";return}
+      payReminder(x,"qarz",who.value.trim(),when.value)};
+    box.append(who,when,ok)}
+  return box;
+}
+
 function render(){
   const entries=items.filter(x=>x.kind!=="reminder").sort(byDate);
   entryList($("recent"),entries.slice(0,10));
@@ -151,7 +177,7 @@ function render(){
   const income=cur.filter(x=>x.kind==="income").reduce((s,x)=>s+x.amount,0);
   $("total").textContent=fmt(total);
   const by=k=>fmt(ex.filter(x=>x.pay===k).reduce((s,x)=>s+x.amount,0));
-  $("balance").textContent="Kirim: +"+fmt(income)+" · Qoldiq: "+fmt(income-total)+" · Naqd: "+by("naqd")+" · Karta: "+by("karta");
+  $("balance").textContent="Kirim: +"+fmt(income)+" · Qoldiq: "+fmt(income-total)+" · Naqd: "+by("naqd")+" · Karta: "+by("karta")+(ex.some(x=>x.pay==="qarz")?" · Qarzga: "+by("qarz"):"");
   const sums={};for(const x of ex)sums[x.category]=(sums[x.category]||0)+x.amount;
   const cats=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
   let off=25,svg="";$("cats").replaceChildren();
@@ -172,8 +198,9 @@ function render(){
   for(const x of rem){const left=dayN(x.due)-dayN(today);if(left<=3)soon++;
     const r=el("div",null,"item"),l=el("div");
     l.append(el("div",fmt(x.amount)+(x.note?" · "+x.note:"")),el("div",x.due.split("-").reverse().join(".")+" · "+(left<0?"muddati "+-left+" kun o'tdi":left===0?"bugun":left+" kun qoldi"),left<=3?"bad":"mut"));
-    const b=el("button","To'landi");b.type="button";b.onclick=()=>save(col.doc(x.id).update({paid:true}),$("rmsg"));
-    r.append(l,b);$("rlist").append(r)}
+    const b=el("button","To'landi");b.type="button";b.onclick=()=>{paying=paying===x.id?null:x.id;borrowing=false;render()};
+    r.append(l,b);$("rlist").append(r);
+    if(paying===x.id)$("rlist").append(payPanel(x))}
   if(!rem.length)$("rlist").append(el("div","Faol eslatma yo'q.","mut"));
   $("nav").querySelector("[data-t=remind]").textContent="Eslatma"+(soon?" 🔴"+soon:"");
 }
