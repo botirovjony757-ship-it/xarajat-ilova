@@ -63,6 +63,27 @@ body.locked main,body.locked nav{display:none!important}
 #keys button{height:70px;border-radius:50%;font-size:26px}
 #lock .extra{margin-top:16px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}
 #nav button{min-width:0;padding-left:0;padding-right:0;font-size:11px;white-space:pre-line;overflow:hidden}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.top input{flex:1;min-width:0}
+#avatar,#bell{width:46px;height:46px;flex-shrink:0;border-radius:50%;font-size:20px;padding:0;position:relative}
+#belldot{position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:#ff5a1f}
+.balance{margin:0 4px 16px}
+.balance .head{align-items:center}
+.balance .big{font-size:34px}
+#eye,#cashbtn{background:none;border:0;padding:4px 0;font-size:18px}
+#cashform{margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tiles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:16px;position:relative;font-size:12px;min-width:0}
+.tiles button b{font-size:26px;line-height:1}
+.tiles button.alert::after{content:"";position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff5a1f}
+.month{width:100%;text-align:left;display:block}
+.month .pair small,.month .pair span{display:block}
+body.nomoney .money,body.nomoney #csum,body.nomoney #clist b{filter:blur(8px)}
+#drawer{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.55)}
+#drawer .panel{width:82%;max-width:340px;height:100%;background:var(--bg);padding:24px 16px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#drawer .panel>button{background:none;border:0;text-align:left;padding:14px 6px;font-size:16px}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.ava{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
 </style>
 </head>
 <body class="locked">
@@ -79,16 +100,47 @@ body.locked main,body.locked nav{display:none!important}
 <div id="status" class="card mut">Yuklanmoqda…</div>
 
 <section id="home" hidden>
+  <div class="top">
+    <button type="button" id="avatar" aria-label="Menyu">👤</button>
+    <input id="find" type="search" placeholder="Yozuvlardan qidirish" autocomplete="off">
+    <button type="button" id="bell" aria-label="Eslatmalar">🔔<i id="belldot" hidden></i></button>
+  </div>
+  <div class="balance">
+    <div class="mut">Umumiy balans</div>
+    <div class="head"><div class="big money" id="hbal"></div><button type="button" id="eye" aria-label="Summalarni yashirish">👁</button></div>
+    <div class="mut">Naqd hamyonim</div>
+    <button type="button" id="cashbtn"><span>👛</span> <b class="money" id="cash"></b></button>
+    <form id="cashform" class="row" hidden><input id="cashin" inputmode="decimal" placeholder="Qo'ldagi naqd pul" autocomplete="off"><button class="pri">Saqlash</button></form>
+  </div>
+  <div class="tiles">
+    <button type="button" data-do="add"><b>➕</b><span>Kiritish</span></button>
+    <button type="button" data-do="voice"><b>🎤</b><span>Ovoz bilan</span></button>
+    <button type="button" data-do="cards"><b>💳</b><span>Kartalar</span></button>
+    <button type="button" data-do="bank"><b>📋</b><span>Bank xabari</span></button>
+  </div>
   <button type="button" class="card warn" id="gwarn" hidden style="width:100%;text-align:left"></button>
-  <div class="hero"><small>Shu oy qoldiq</small><div class="big" id="hbal"></div>
-    <div class="pair"><div><small>Kirim</small><span id="hin"></span></div><div><small>Chiqim</small><span id="hout"></span></div></div>
-    <div class="pair"><div><small>Menga qaytarishi kerak</small><span id="hlent"></span></div><div><small>Shartnomadan qolgan</small><span id="hdeal"></span></div></div></div>
-  <div class="card"><div class="head"><span>💳 Kartalarim</span><span id="csum"></span></div><div id="clist"></div>
+  <button type="button" class="card month" data-go="report">
+    <div class="head"><span>📅 Shu oy</span><span class="money" id="mbal"></span></div>
+    <div class="pair"><div><small>Kirim</small><span class="money" id="hin"></span></div><div><small>Chiqim</small><span class="money" id="hout"></span></div></div>
+    <div class="pair"><div><small>Menga qaytarishi kerak</small><span class="money" id="hlent"></span></div><div><small>Shartnomadan qolgan</small><span class="money" id="hdeal"></span></div></div>
+  </button>
+  <h2>Xizmatlar</h2>
+  <div class="tiles apps">
+    <button type="button" data-go="lent" data-badge="lent"><b>🤝</b><span>Qarz</span></button>
+    <button type="button" data-go="deal" data-badge="deal"><b>📄</b><span>Shartnoma</span></button>
+    <button type="button" data-go="goal" data-badge="goal"><b>🎯</b><span>Reja</span></button>
+    <button type="button" data-go="remind" data-badge="remind"><b>⏰</b><span>Eslatma</span></button>
+  </div>
+  <div class="card" id="cardsbox"><div class="head"><span>💳 Kartalarim</span><span id="csum"></span></div><div id="clist"></div>
     <details><summary>+ Karta qo'shish</summary>
       <form id="cadd"><div class="row" style="margin:8px 0"><input id="cname" placeholder="Nomi: Uzcard, Humo…" autocomplete="off" maxlength="30"></div>
       <div class="row"><input id="cbal" inputmode="decimal" placeholder="Hozirgi qoldiq" autocomplete="off"><button class="pri">Qo'sh</button></div></form>
       <div class="mut" style="margin-top:6px">Faqat nom yozing. Karta raqami yoki parol kerak emas.</div>
     </details><div id="cmsg" class="mut" role="status"></div></div>
+  <h2>Oxirgi yozuvlar</h2><div id="recent" class="card"></div>
+</section>
+
+<section id="add-tab" hidden>
   <form id="add" class="card">
     <div class="seg" id="kind"><button type="button" data-k="expense" aria-pressed="true">Xarajat</button><button type="button" data-k="income" aria-pressed="false">Daromad</button></div>
     <div class="seg" id="pay"><button type="button" data-p="naqd" aria-pressed="true">💵 Naqd</button><button type="button" data-p="karta" aria-pressed="false">💳 Karta</button></div>
@@ -102,7 +154,6 @@ body.locked main,body.locked nav{display:none!important}
     <textarea id="ptext" rows="6" placeholder="Chiqim: 10 000 UZS … xabarini shu yerga qo'ying. Bir nechtasini birdan qo'yish ham mumkin."></textarea>
     <div class="row" style="margin-top:8px"><button type="button" class="pri" id="pbtn" style="flex:1">Ajratib qo'shish</button></div>
     <div id="pmsg" class="mut" role="status"></div></details></div>
-  <h2>Oxirgi yozuvlar</h2><div id="recent" class="card"></div>
 </section>
 
 <section id="report" hidden>
@@ -200,12 +251,26 @@ body.locked main,body.locked nav{display:none!important}
     <div id="secmsg" class="mut" role="status"></div></details></div>
 </section>
 </main>
+<div id="drawer" hidden>
+  <div class="panel" role="dialog" aria-label="Menyu">
+    <div class="who"><div class="ava">👤</div><div><div id="dname"></div><b id="dphone"></b></div></div>
+    <button type="button" data-go="profile">👤 <span>Shaxsiy ma'lumotlar</span></button>
+    <button type="button" data-go="profile" data-sec="1">🛡 <span>Xavfsizlik</span></button>
+    <button type="button" data-go="profile">🌐 <span>Til</span></button>
+    <button type="button" data-go="remind">⏰ <span>Eslatmalar</span></button>
+    <button type="button" id="about">ℹ️ <span>Dastur haqida</span></button>
+    <div class="mut" id="abouttext" hidden>Xarajat Tracker: kirim-chiqim, qarz, shartnoma va rejalar. Ma'lumotlar faqat shu telefonda saqlanadi.</div>
+    <button type="button" id="share">📤 <span>Ilovani ulashish</span></button>
+    <div class="mut" id="sharemsg" role="status"></div>
+  </div>
+</div>
 <nav hidden id="nav"></nav>
 <script>
 // Til: o'zbekcha matn kalit hisoblanadi; D[matn] = [ruscha, inglizcha]
 const LANGS={uz:"O'zbekcha",ru:"Русский",en:"English"};
 const LANG=localStorage.getItem("xarajat-lang") in LANGS?localStorage.getItem("xarajat-lang"):"uz";
 const D={"Yuklanmoqda…": ["Загрузка…", "Loading…"], "Shu oy qoldiq": ["Остаток за месяц", "This month's balance"], "Kirim": ["Доход", "Income"], "Chiqim": ["Расход", "Expenses"], "Menga qaytarishi kerak": ["Мне должны вернуть", "Owed to me"], "Shartnomadan qolgan": ["Остаток по договорам", "Left on contracts"], "💳 Kartalarim": ["💳 Мои карты", "💳 My cards"], "+ Karta qo'shish": ["+ Добавить карту", "+ Add card"], "Nomi: Uzcard, Humo…": ["Название: Uzcard, Humo…", "Name: Uzcard, Humo…"], "Hozirgi qoldiq": ["Текущий остаток", "Current balance"], "Qo'sh": ["Добавить", "Add"], "Faqat nom yozing. Karta raqami yoki parol kerak emas.": ["Напишите только название. Номер карты и пароль не нужны.", "Enter a name only. No card number or password needed."], "Xarajat": ["Расход", "Expense"], "Daromad": ["Доход", "Income"], "💵 Naqd": ["💵 Наличные", "💵 Cash"], "💳 Karta": ["💳 Карта", "💳 Card"], "Qaysi karta": ["Какая карта", "Which card"], "Summa": ["Сумма", "Amount"], "Ovoz bilan kiritish": ["Голосовой ввод", "Voice input"], "Nima uchun (naznacheniye)": ["Назначение (на что)", "Purpose (what for)"], "Mikrofonni bosib ayting: «ellik ming taksiga».": ["Нажмите микрофон и скажите: «50 тысяч такси».", "Tap the mic and say: “50 thousand taxi”."], "📋 Bank xabarini qo'yish": ["📋 Вставить сообщение банка", "📋 Paste a bank message"], "Chiqim: 10 000 UZS … xabarini shu yerga qo'ying. Bir nechtasini birdan qo'yish ham mumkin.": ["Вставьте сюда сообщение «Chiqim: 10 000 UZS …». Можно сразу несколько.", "Paste a “Chiqim: 10 000 UZS …” message here. Several at once also work."], "Ajratib qo'shish": ["Распознать и добавить", "Read and add"], "🔒 Parol va himoya": ["🔒 Пароль и защита", "🔒 Password and security"], "Hozir qulflash": ["Заблокировать", "Lock now"], "Parolni almashtirish": ["Сменить пароль", "Change PIN"], "Face ID / barmoq izini yoqish": ["Включить Face ID / отпечаток", "Turn on Face ID / fingerprint"], "Oxirgi yozuvlar": ["Последние записи", "Recent entries"], "Shu davrdagi yozuvlar": ["Записи за период", "Entries for this period"], "Kategoriyalar diagrammasi": ["Диаграмма категорий", "Category chart"], "Eslatmani ovoz bilan aytish": ["Сказать напоминание голосом", "Say a reminder"], "Muddat": ["Срок", "Due date"], "Izoh": ["Комментарий", "Note"], "Telefonda eslatishi uchun qo'shilgach «🔔» havolasini bosib, kalendarda saqlang.": ["Чтобы телефон напомнил, после добавления нажмите «🔔» и сохраните в календаре.", "To get a phone reminder, tap “🔔” after adding and save it to the calendar."], "Menga qaytarishlari kerak": ["Мне должны вернуть", "Owed to me"], "Kimga qarz berdingiz?": ["Кому вы дали в долг?", "Who did you lend to?"], "Qachon so'rash kerak": ["Когда попросить вернуть", "When to ask for it"], "Qayerdan berdingiz": ["Откуда дали", "Paid from"], "Izoh (ixtiyoriy)": ["Комментарий (необязательно)", "Note (optional)"], "Qarzni yozish": ["Записать долг", "Save the loan"], "Shartnomalardan olinishi kerak": ["Ожидается по договорам", "Due from contracts"], "Kim bilan shartnoma?": ["С кем договор?", "Contract with whom?"], "Kelishilgan summa": ["Сумма договора", "Agreed amount"], "Hozir bergani (ixtiyoriy)": ["Уже заплатил (необязательно)", "Paid now (optional)"], "Bergan puli qayerga tushdi": ["Куда поступили деньги", "Where the money went"], "Qolganini qachon so'rash kerak": ["Когда попросить остаток", "When to ask for the rest"], "Nima ish / izoh": ["Что за работа / комментарий", "Job / note"], "Shartnoma qo'shish": ["Добавить договор", "Add contract"], "Shu oy rejalar uchun yig'ish kerak": ["Отложить на цели в этом месяце", "To save for goals this month"], "Maqsad: Turkiyaga sayohat": ["Цель: поездка в Турцию", "Goal: trip to Turkey"], "Qancha kerak": ["Сколько нужно", "How much is needed"], "Qaysi oyga": ["К какому месяцу", "By which month"], "Har oyning nechanchi kuni eslatsin (1–28)": ["В какой день месяца напоминать (1–28)", "Reminder day of month (1–28)"], "Reja tuzish": ["Создать цель", "Create goal"], "Parol": ["Пароль", "PIN"], "Parolni kiriting": ["Введите пароль", "Enter your PIN"], "4 xonali yangi parol o'ylab toping": ["Придумайте 4-значный пароль", "Choose a new 4-digit PIN"], "Parolni yana bir marta kiriting": ["Введите пароль ещё раз", "Enter the PIN again"], "Face ID yoki barmoq izi bilan ham kirasizmi?": ["Входить по Face ID или отпечатку?", "Also unlock with Face ID or fingerprint?"], "Ha, yoqish": ["Да, включить", "Yes, turn on"], "Yoqilmadi. Keyinroq «Parol va himoya»dan urinib ko'ring.": ["Не включилось. Попробуйте позже в «Пароль и защита».", "Could not turn on. Try later under “Password and security”."], "Keyinroq": ["Позже", "Later"], "👆 Face ID / barmoq izi": ["👆 Face ID / отпечаток", "👆 Face ID / fingerprint"], "Parolni unutdim": ["Забыл пароль", "Forgot PIN"], "Tasdiqlanmadi. Parolni kiriting.": ["Не подтверждено. Введите пароль.", "Not confirmed. Enter your PIN."], "OCHIRISH": ["УДАЛИТЬ", "DELETE"], "OCHIRISH deb yozing": ["Напишите УДАЛИТЬ", "Type DELETE"], "Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi.": ["Пароль восстановить нельзя. Все записи, карты, долги, цели и профиль будут удалены.", "The PIN cannot be recovered. All entries, cards, loans, goals and the profile will be erased."], "Hammasini o'chirish": ["Удалить всё", "Erase everything"], "Bekor qilish": ["Отмена", "Cancel"], "Parollar mos kelmadi, qaytadan.": ["Пароли не совпали, ещё раз.", "PINs do not match, try again."], " soniyadan keyin urinib ko'ring.": [" сек. — потом попробуйте снова.", " seconds, then try again."], "Ko'p xato. 30 soniya kuting.": ["Много ошибок. Подождите 30 секунд.", "Too many tries. Wait 30 seconds."], "Parol noto'g'ri.": ["Неверный пароль.", "Wrong PIN."], "Yoqildi.": ["Включено.", "Turned on."], "Yoqilmadi.": ["Не включилось.", "Could not turn on."], " so'm": [" сум", " UZS"], "Saqlanmadi: telefon xotirasini tekshirib, qayta urinib ko'ring.": ["Не сохранено: проверьте память телефона.", "Not saved: check the phone storage."], "Hali yozuv yo'q.": ["Записей пока нет.", "No entries yet."], "Kategoriya": ["Категория", "Category"], "O'chirish": ["Удалить", "Delete"], "Rostdan o'chirilsinmi?": ["Точно удалить?", "Really delete?"], "Rostdanmi?": ["Точно?", "Sure?"], "💵 naqd": ["💵 наличные", "💵 cash"], "💳 karta": ["💳 карта", "💳 card"], "🤝 qarz olib": ["🤝 в долг", "🤝 borrowed"], "To'landi. Qarzni qaytarish eslatmasi qo'shildi.": ["Оплачено. Напоминание о возврате долга добавлено.", "Paid. A reminder to repay was added."], "To'landi deb yozildi.": ["Отмечено как оплачено.", "Marked as paid."], "Nimadan to'landi?": ["Чем оплачено?", "Paid with?"], "🤝 Qarz olib": ["🤝 Взял в долг", "🤝 Borrowed"], "Kimdan qarz oldingiz?": ["У кого взяли в долг?", "Borrowed from whom?"], "Qaytarish sanasi": ["Дата возврата", "Repay date"], "Saqlash": ["Сохранить", "Save"], "Kimdan va qaytarish sanasini yozing.": ["Укажите у кого и дату возврата.", "Enter who and the repay date."], "To'lov": ["Оплата", "Payment"], "Muddat: ": ["Срок: ", "Due:"], "Qarzni qaytarish: ": ["Вернуть долг: ", "Repay:"], " qabul qilindi.": [" принято.", " received."], "✅ yopildi": ["✅ закрыто", "✅ closed"], "Kelishilgan: ": ["Договор: ", "Agreed:"], "Berilgan: ": ["Дано: ", "Lent:"], "Bergani: ": ["Оплачено: ", "Paid:"], "Qaytargani: ": ["Возвращено: ", "Returned:"], "So'rash: ": ["Спросить: ", "Ask:"], " kun o'tdi": [" дн. назад", " days ago"], " kun qoldi": [" дн. осталось", " days left"], "Shartnoma pulini so'rash": ["Попросить деньги по договору", "Ask for the contract money"], "Qarzni so'rash": ["Попросить долг", "Ask for the loan back"], "🔔 Telefonda eslatsin": ["🔔 Напомнить на телефоне", "🔔 Remind me on the phone"], "Berilgan joyi: ": ["Дано из: ", "Paid from:"], "Pul berdi": ["Заплатил", "They paid"], "Qaytardi": ["Вернул", "They returned"], "Summa 1 dan ": ["Сумма от 1 до ", "Amount must be from 1 to"], " gacha bo'lsin.": [".", "."], "Hali qarz yozilmagan.": ["Долгов пока нет.", "No loans yet."], "Hali shartnoma yo'q.": ["Договоров пока нет.", "No contracts yet."], "Jami kelishilgan: ": ["Всего по договорам: ", "Total agreed:"], " · Bergani: ": [" · Оплачено: ", " · Paid:"], "Ism va summani yozing.": ["Напишите имя и сумму.", "Enter a name and an amount."], "Qachon so'rashingizni tanlang.": ["Выберите дату.", "Choose the date to ask."], "Bergani kelishilgan summadan ko'p bo'lmasin.": ["Оплата не может быть больше суммы договора.", "Paid amount cannot exceed the agreed amount."], "Saqlandi.": ["Сохранено.", "Saved."], "Qoldiqni to'g'rilash": ["Исправить остаток", "Correct balance"], "Haqiqiy qoldiq": ["Реальный остаток", "Actual balance"], "Qoldiqni raqam bilan yozing.": ["Напишите остаток цифрами.", "Enter the balance as a number."], "Hali karta qo'shilmagan.": ["Карт пока нет.", "No cards yet."], "🗑 Bexuda ✓": ["🗑 Лишняя трата ✓", "🗑 Wasteful ✓"], "🗑 Bexuda": ["🗑 Лишняя трата", "🗑 Wasteful"], "✏️ Izohni o'zgartirish": ["✏️ Изменить комментарий", "✏️ Edit note"], "✏️ Izoh yozish": ["✏️ Комментировать", "✏️ Add note"], "Masalan: keyingi safar uydan olaman": ["Например: в следующий раз возьму из дома", "E.g. next time I'll bring it from home"], "💡 Maslahat": ["💡 Совет", "💡 Advice"], "Maslahat uchun xarajat kiriting.": ["Добавьте расходы, чтобы получить совет.", "Add expenses to get advice."], "Bexuda ketgani: ": ["Лишние траты: ", "Wasted:"], "Bu davrda bexuda deb belgilangan xarajat yo'q. Yuqorida kategoriyani ochib, keraksizini «🗑 Bexuda» deb belgilashingiz mumkin.": ["За период лишних трат не отмечено. Откройте категорию выше и отметьте «🗑 Лишняя трата».", "No wasteful expenses marked. Open a category above and mark one as “🗑 Wasteful”."], "Shu oydagi bexuda xarajatning yarmini yig'sangiz, oyiga ": ["Если откладывать половину лишних трат этого месяца, в месяц будет ", "Save half of this month's waste: per month"], ", bir yilda taxminan ": [", за год примерно ", ", per year about"], " bo'ladi.": [".", "."], "Qaytarilmagan qarzingiz bor: tejalgan pulni avval shunga ajrating.": ["У вас есть долг: сначала направьте сэкономленное на него.", "You have an unpaid debt: put savings toward it first."], "Bu oy ": ["В этом месяце остаётся ", "This month you have"], " ortib turibdi. Kirimning 10% qismini (": [". Отложите 10% дохода (", " left over. Set aside 10% of income ("], ") pul kelgan kuni chetga olib qo'ying.": [") в день получения.", ") on payday."], "Bu oy chiqim kirimdan kam emas. Yirik xaridni keyingi oyga suring.": ["Расходы не меньше доходов. Крупную покупку перенесите на следующий месяц.", "Spending is not below income. Move big purchases to next month."], "Yaxshiroq sarflash: favqulodda holat uchun zaxira (3 oylik xarajat), kitob yoki kurs, sog'liq, oilaga kerakli narsa.": ["Лучше потратить на: запас на 3 месяца, книги или курсы, здоровье, нужное для семьи.", "Better uses: a 3-month emergency fund, books or courses, health, family needs."], "Bexuda narsani olishdan oldin bir kun kuting.": ["Перед лишней покупкой подождите день.", "Wait a day before a non-essential purchase."], "Yig'ish: ": ["Отложить: ", "Save:"], "Maqsad: ": ["Цель: ", "Goal:"], "✅ yig'ildi": ["✅ собрано", "✅ done"], "Yig'ildi: ": ["Собрано: ", "Saved:"], " · Qoldi: ": [" · Осталось: ", " · Left:"], "Muddat keldi, ": ["Срок наступил, не хватает ", "Due now, short by"], " yetmayapti.": [".", "."], "Har oy ": ["Каждый месяц ", "Every month"], " oy qoldi": [" мес. осталось", " months left"], "⚠️ Bu oy yana ": ["⚠️ В этом месяце отложите ещё ", "⚠️ This month save another"], " yig'ing": [".", "."], "✅ Bu oylik ulush yig'ildi": ["✅ Взнос за месяц собран", "✅ This month's share is saved"], "🔔 Har oy telefonda eslatsin": ["🔔 Напоминать каждый месяц", "🔔 Remind me monthly"], "Yig'dim": ["Отложил", "I saved"], "Oxirgisini bekor qilish": ["Отменить последнее", "Undo last"], "Summani yozing.": ["Напишите сумму.", "Enter the amount."], " yig'ildi.": [" отложено.", " saved."], "Hali reja yo'q.": ["Целей пока нет.", "No goals yet."], "⚠️ Rejangiz uchun bu oy ": ["⚠️ Для ваших целей в этом месяце отложите ", "⚠️ For your goals save this month"], " yig'ish kerak: ": [": ", ":"], "Xabarda summa va sanani topolmadim. «Chiqim: …» yoki «Kirim: …» qatori bo'lsin.": ["Не нашёл сумму и дату. Нужна строка «Chiqim: …» или «Kirim: …».", "No amount and date found. A “Chiqim: …” or “Kirim: …” line is needed."], " ta amaliyot qo'shildi.": [" операций добавлено.", " transactions added."], " tasi avval qo'shilgan.": [" уже были добавлены.", " were already added."], "» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi.": ["»: такой карты нет. Добавьте с этим названием, и следующие попадут на неё.", "»: no such card. Add it with this name and later ones will go there."], "Kirim: +": ["Доход: +", "Income: +"], " · Qoldiq: ": [" · Остаток: ", " · Balance:"], " · Naqd: ": [" · Наличные: ", " · Cash:"], " · Karta: ": [" · Карта: ", " · Card:"], " · Qarzga: ": [" · В долг: ", " · On credit:"], "Bu davrda xarajat yo'q.": ["За период расходов нет.", "No expenses in this period."], "Prognoz uchun shu oyda xarajat kiriting.": ["Для прогноза добавьте расходы за месяц.", "Add expenses this month to see a forecast."], "muddati ": ["просрочено на ", "overdue by"], "To'landi": ["Оплачено", "Paid"], "🔔 Telefonda eslatsin (5, 3, 1 kun oldin)": ["🔔 Напомнить (за 5, 3 и 1 день)", "🔔 Remind me (5, 3, 1 days before)"], "Faol eslatma yo'q.": ["Активных напоминаний нет.", "No active reminders."], "Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching.": ["В этом браузере голос не работает. На Android откройте в Chrome.", "Voice does not work in this browser. On Android use Chrome."], "Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.": ["Нет доступа к микрофону. Включите в настройках браузера.", "Microphone is blocked. Allow it in browser settings."], "Ovoz uchun internet kerak.": ["Для голоса нужен интернет.", "Voice needs internet."], "Ovoz eshitilmadi, qayta urinib ko'ring.": ["Не расслышал, попробуйте ещё раз.", "Did not hear you, try again."], "Tinglayapman…": ["Слушаю…", "Listening…"], "Eshitdim: «": ["Услышал: «", "Heard: “"], "». Tekshirib, «Qo'sh»ni bosing.": ["». Проверьте и нажмите «Добавить».", "”. Check it and tap “Add”."], "Summani ajratolmadim, uni qo'lda yozing.": ["Не распознал сумму, введите вручную.", "Could not read the amount, type it."], "». Men ": ["». Не понял ", "”. I did not catch"], "summani": ["сумму", "the amount"], "sanani": ["дату", "the date"], " va ": [" и ", " and"], " tushunmadim, qo'lda kiriting.": [", введите вручную.", ", type it in."], "Summani yozing. Masalan: 50000": ["Напишите сумму. Например: 50000", "Enter an amount, e.g. 50000"], "Qo'shildi: ": ["Добавлено: ", "Added:"], "Summa va sanani kiriting.": ["Введите сумму и дату.", "Enter the amount and date."], "Eslatma qo'shildi.": ["Напоминание добавлено.", "Reminder added."], "Saqlangan yozuvlarni o'qib bo'lmadi. Brauzer sozlamalarini tekshiring.": ["Не удалось прочитать записи. Проверьте настройки браузера.", "Could not read saved entries. Check browser settings."], "Bugun": ["Сегодня", "Today"], "Hafta": ["Неделя", "Week"], "Oy": ["Месяц", "Month"], "Hammasi": ["Всё", "All"], "Maqsad va summani yozing.": ["Напишите цель и сумму.", "Enter the goal and amount."], "Kelgusi oylardan birini tanlang.": ["Выберите будущий месяц.", "Choose a future month."], "Kun 1 dan 28 gacha bo'lsin.": ["День от 1 до 28.", "Day must be 1–28."], "Reja tuzildi.": ["Цель создана.", "Goal created."], "Karta nomi va qoldiqni yozing.": ["Напишите название и остаток.", "Enter the card name and balance."], "Karta raqamini yozmang, faqat nom yozing.": ["Не пишите номер карты, только название.", "Do not enter the card number, only a name."], "Karta qo'shildi.": ["Карта добавлена.", "Card added."], "Kiritish": ["Ввод", "Add"], "Hisobot": ["Отчёт", "Report"], "Eslatma": ["Напомин.", "Remind"], "Qarz": ["Долги", "Loans"], "Shartnoma": ["Договор", "Deals"], "Reja": ["Цели", "Goals"], "Profil": ["Профиль", "Profile"], "👤 Shaxsiy ma'lumotlar": ["👤 Личные данные", "👤 Personal details"], "Familiya, ism, sharif": ["Фамилия, имя, отчество", "Full name"], "Telefon": ["Телефон", "Phone"], "Tug'ilgan sana": ["Дата рождения", "Date of birth"], "Pasport seriyasi va raqami": ["Серия и номер паспорта", "Passport series and number"], "JSHSHIR (PINFL)": ["ПИНФЛ", "Personal ID (PINFL)"], "Kim tomonidan berilgan": ["Кем выдан", "Issued by"], "Berilgan sana": ["Дата выдачи", "Issue date"], "Amal qilish muddati": ["Действителен до", "Expiry date"], "Manzil": ["Адрес", "Address"], "Ma'lumot faqat shu telefonda saqlanadi, hech qayerga yuborilmaydi. U shifrlanmagan.": ["Данные хранятся только на этом телефоне и никуда не отправляются. Они не зашифрованы.", "Data stays on this phone only and is sent nowhere. It is not encrypted."], "Ko'rsatish": ["Показать", "Show"], "Yashirish": ["Скрыть", "Hide"], "Ma'lumotni o'chirish": ["Удалить данные", "Delete details"], "JSHSHIR 14 ta raqam bo'ladi.": ["ПИНФЛ состоит из 14 цифр.", "PINFL has 14 digits."], "🌐 Til": ["🌐 Язык", "🌐 Language"], "Yanvar": ["Январь", "January"], "Fevral": ["Февраль", "February"], "Mart": ["Март", "March"], "Aprel": ["Апрель", "April"], "May": ["Май", "May"], "Iyun": ["Июнь", "June"], "Iyul": ["Июль", "July"], "Avgust": ["Август", "August"], "Sentabr": ["Сентябрь", "September"], "Oktabr": ["Октябрь", "October"], "Noyabr": ["Ноябрь", "November"], "Dekabr": ["Декабрь", "December"], "ovqat": ["еда", "food"], "transport": ["транспорт", "transport"], "kommunal": ["коммуналка", "utilities"], "sog'liq": ["здоровье", "health"], "kiyim-kechak": ["одежда", "clothes"], "ta'lim": ["учёба", "education"], "aloqa": ["связь", "phone"], "ko'ngilochar": ["развлечения", "fun"], "qarz": ["долг", "debt"], "uy-ro'zg'or": ["дом", "household"], "boshqa": ["другое", "other"], "shartnoma": ["договор", "contract"], "qarz qaytarildi": ["долг возвращён", "debt repaid"]};
+Object.assign(D,{"Menyu": ["Меню", "Menu"], "Yozuvlardan qidirish": ["Поиск по записям", "Search entries"], "Eslatmalar": ["Напоминания", "Reminders"], "Umumiy balans": ["Общий баланс", "Total balance"], "Summalarni yashirish": ["Скрыть суммы", "Hide amounts"], "Naqd hamyonim": ["Мои наличные", "My cash"], "Qo'ldagi naqd pul": ["Наличные на руках", "Cash in hand"], "Ovoz bilan": ["Голосом", "By voice"], "Kartalar": ["Карты", "Cards"], "Bank xabari": ["Из банка", "Bank text"], "📅 Shu oy": ["📅 Этот месяц", "📅 This month"], "Xizmatlar": ["Сервисы", "Services"], "Xavfsizlik": ["Безопасность", "Security"], "Til": ["Язык", "Language"], "Dastur haqida": ["О приложении", "About"], "Xarajat Tracker: kirim-chiqim, qarz, shartnoma va rejalar. Ma'lumotlar faqat shu telefonda saqlanadi.": ["Xarajat Tracker: доходы и расходы, долги, договоры и цели. Данные хранятся только на этом телефоне.", "Xarajat Tracker: income and expenses, loans, contracts and goals. Data stays on this phone only."], "Ilovani ulashish": ["Поделиться приложением", "Share the app"], "Havola nusxalandi.": ["Ссылка скопирована.", "Link copied."], "Asosiy": ["Главная", "Home"]});
 const L=k=>LANG==="uz"||!Object.hasOwn(D,k)?k:D[k][LANG==="ru"?0:1];
 document.documentElement.lang=LANG;
 // Sahifadagi tayyor matnlar bir marta tarjima qilinadi (skriptlar ishga tushishidan oldin)
@@ -332,8 +397,10 @@ function calendarLink(x,today){
 // Qarz (lent) va shartnoma (deal): bir xil tuzilma, payments — qaytgan yoki to'langan qismlar
 const got=x=>(x.payments||[]).reduce((s,y)=>s+y.amount,0);
 const dmy=d=>d.split("-").reverse().join(".");
-const NAV=Object.fromEntries([["home","➕",L("Kiritish")],["report","📊",L("Hisobot")],["remind","⏰",L("Eslatma")],["lent","🤝",L("Qarz")],["deal","📄",L("Shartnoma")],["goal","🎯",L("Reja")],["profile","👤",L("Profil")]].map(([k,i,n])=>[k,i+"\n"+L(n)]));
-const badge=(t,n)=>{$("nav").querySelector("[data-t="+t+"]").textContent=NAV[t]+(n?" 🔴"+n:"")};
+const NAV=Object.fromEntries([["home","🏠","Asosiy"],["add","➕","Kiritish"],["report","📊","Hisobot"],["remind","⏰","Eslatma"],["profile","👤","Profil"]].map(([k,i,n])=>[k,i+"\n"+L(n)]));
+const alerts={};
+const badge=(t,n)=>{alerts[t]=n;const b=$("nav").querySelector("[data-t="+t+"]");if(b)b.textContent=NAV[t]+(n?" 🔴"+n:"");
+  document.querySelector("[data-badge="+t+"]")?.classList.toggle("alert",!!n);$("belldot").hidden=!Object.values(alerts).some(Boolean)};
 let taking=null;
 
 async function receive(x,sum,way,m){
@@ -374,7 +441,7 @@ function renderBooks(entries,today){
   const mStart=today.slice(0,8)+"01",month=entries.filter(x=>x.at>=mStart);
   const sum=(list,f)=>list.reduce((s,x)=>s+f(x),0);
   const inc=sum(month.filter(x=>x.kind==="income"),x=>x.amount),out=sum(month.filter(x=>x.kind==="expense"),x=>x.amount);
-  $("hbal").textContent=fmt(inc-out);$("hin").textContent=fmt(inc);$("hout").textContent=fmt(out);
+  $("mbal").textContent=fmt(inc-out);$("hin").textContent=fmt(inc);$("hout").textContent=fmt(out);
   for(const [kind,listId,sumId,head,empty] of [["lent","llist","lsum","hlent",L("Hali qarz yozilmagan.")],["deal","dlist","dsum","hdeal",L("Hali shartnoma yo'q.")]]){
     const all=items.filter(x=>x.kind===kind),left=x=>Math.max(0,x.amount-got(x));
     // ochiqlari tepada, so'rash sanasi yaqinlari birinchi
@@ -579,10 +646,52 @@ async function addBank(){
   m.textContent=added+L(" ta amaliyot qo'shildi.")+(dup?" "+dup+L(" tasi avval qo'shilgan."):"")+(unknown.size?" «"+[...unknown].join(", ")+L("» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi."):"");
 }
 
+// Naqd pul yozuvlardan hisoblanadi; "xarajat-cash" foydalanuvchi to'g'rilagan farq
+function cashMoved(){
+  let n=0;
+  for(const x of items){
+    if(x.pay==="naqd"){if(x.kind==="income")n+=x.amount;else if(["expense","repay","lent"].includes(x.kind))n-=x.amount}
+    if(x.kind==="lent")for(const y of x.payments||[])if(y.pay==="naqd")n+=y.amount;
+  }
+  return n;
+}
+function renderHome(){
+  const cash=(+localStorage.getItem("xarajat-cash")||0)+cashMoved();
+  $("cash").textContent=fmt(cash);
+  $("hbal").textContent=fmt(cash+cards().reduce((s,c)=>s+c.start+moved(c.id),0));
+}
+function homeSetup(){
+  const money=()=>document.body.classList.toggle("nomoney",localStorage.getItem("xarajat-hide")==="1");
+  money();
+  $("eye").onclick=()=>{localStorage.setItem("xarajat-hide",localStorage.getItem("xarajat-hide")==="1"?"0":"1");money()};
+  $("cashbtn").onclick=()=>{$("cashform").hidden=!$("cashform").hidden};
+  $("cashform").onsubmit=e=>{e.preventDefault();const t=$("cashin").value.trim(),p=parseAmount(t);if(!p&&t!=="0")return;
+    localStorage.setItem("xarajat-cash",(p?p.a:0)-cashMoved());$("cashin").value="";$("cashform").hidden=true;render()};
+  $("find").oninput=()=>render();
+  $("bell").onclick=()=>go("remind");
+  const menu=open=>{$("drawer").hidden=!open;if(!open)return;
+    let pr={};try{pr=JSON.parse(localStorage.getItem("xarajat-profile"))||{}}catch(e){}
+    $("dname").textContent=pr.name||L("Profil");$("dphone").textContent=pr.phone||""};
+  $("avatar").onclick=()=>menu(true);
+  $("drawer").onclick=e=>{if(e.target===$("drawer"))menu(false)};
+  $("about").onclick=()=>{$("abouttext").hidden=!$("abouttext").hidden};
+  $("share").onclick=async()=>{const url=location.origin+location.pathname;
+    try{if(navigator.share)await navigator.share({title:"Xarajat Tracker",url});else{await navigator.clipboard.writeText(url);$("sharemsg").textContent=L("Havola nusxalandi.")}}catch(e){}};
+  for(const b of document.querySelectorAll("[data-go]"))b.onclick=()=>{menu(false);go(b.dataset.go);
+    if(b.dataset.sec){const d=$("locknow").closest("details");d.open=true;d.scrollIntoView()}};
+  for(const b of document.querySelectorAll("[data-do]"))b.onclick=()=>{const d=b.dataset.do;
+    if(d==="cards"){$("cardsbox").scrollIntoView({behavior:"smooth"});return}
+    go("add");
+    if(d==="voice")$("mic").click();
+    if(d==="bank"){const x=$("ptext").closest("details");x.open=true;x.scrollIntoView()}};
+}
+
 function render(){
   renderCards();
+  renderHome();
   const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
-  entryList($("recent"),entries.slice(0,10));
+  const find=norm($("find").value).toLowerCase().trim();
+  entryList($("recent"),find?entries.filter(x=>norm([x.category,L(x.category),x.note,x.comment,x.amount].join(" ")).toLowerCase().includes(find)).slice(0,50):entries.slice(0,10));
   const from=since(),cur=entries.filter(x=>x.at>=from);
   const ex=cur.filter(x=>x.kind==="expense"),total=ex.reduce((s,x)=>s+x.amount,0);
   const income=cur.filter(x=>x.kind==="income").reduce((s,x)=>s+x.amount,0);
@@ -631,7 +740,8 @@ function seg(box,list,get,set){
   for(const [k,label] of list){const b=el("button",label);b.type="button";b.dataset.t=k;b.setAttribute("aria-pressed",k===get());
     b.onclick=()=>{set(k);for(const o of box.children)o.setAttribute("aria-pressed",o.dataset.t===k);openId=null;show();render()};box.append(b)}
 }
-const show=()=>{for(const t of["home","report","remind","lent","deal","goal","profile"])$(t).hidden=t!==tab};
+const show=()=>{for(const t of["home","add","report","remind","lent","deal","goal","profile"])$(t==="add"?"add-tab":t).hidden=t!==tab};
+function go(t){tab=t;openId=null;for(const o of $("nav").children)o.setAttribute("aria-pressed",o.dataset.t===t);show();render();scrollTo(0,0)}
 
 let kind="expense";
 const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
@@ -770,7 +880,8 @@ function profile(){
   cb=q=>{$("status").hidden=true;$("nav").hidden=false;items=q.docs.map(d=>d.data());show();render()};
   seg($("period"),[["bugun",L("Bugun")],["hafta",L("Hafta")],["oy",L("Oy")],["hammasi",L("Hammasi")]],()=>period,k=>period=k);
   seg($("nav"),Object.entries(NAV),()=>tab,k=>tab=k);
-  $("gwarn").onclick=()=>{$("nav").querySelector("[data-t=goal]").click()};
+  homeSetup();
+  $("gwarn").onclick=()=>go("goal");
   $("gadd").onsubmit=async e=>{e.preventDefault();const m=$("gmsg"),who=$("gwho").value.trim(),p=parseAmount($("gamount").value),month=$("gmonth").value,day=+$("gday").value;
     m.className="bad";
     if(!who||!p)return m.textContent=L("Maqsad va summani yozing.");
@@ -831,7 +942,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   function forgot(){
     const x=$("lextra"),inp=el("input");inp.placeholder=L("OCHIRISH deb yozing");inp.autocomplete="off";
     x.replaceChildren(el("div",L("Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi."),"bad"),inp,
-      btn(L("Hammasini o'chirish"),()=>{if(inp.value.trim().toUpperCase()!==L("OCHIRISH"))return;localStorage.removeItem("xarajat-v1");localStorage.removeItem("xarajat-profile");localStorage.removeItem(KEY);location.reload()},"bad"),
+      btn(L("Hammasini o'chirish"),()=>{if(inp.value.trim().toUpperCase()!==L("OCHIRISH"))return;localStorage.removeItem("xarajat-v1");localStorage.removeItem("xarajat-profile");localStorage.removeItem("xarajat-cash");localStorage.removeItem(KEY);location.reload()},"bad"),
       btn(L("Bekor qilish"),()=>show("enter")));
   }
   async function press(d){
