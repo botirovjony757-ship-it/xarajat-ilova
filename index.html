@@ -34,6 +34,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);b
 nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pressed=true]{color:var(--acc);font-weight:700}
 .edit{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
 #msg{min-height:20px;margin-top:8px}
+.cal{display:block;color:var(--acc);font-size:14px;padding:0 0 10px;text-decoration:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -66,7 +67,7 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
   <form id="radd" class="card">
     <div class="row" style="margin-bottom:8px"><button type="button" id="rmic" aria-label="Eslatmani ovoz bilan aytish">🎤</button><input id="ramount" inputmode="decimal" placeholder="Summa"><input id="rdate" type="date" aria-label="Muddat"></div>
     <div class="row"><input id="rnote" placeholder="Izoh"><button class="pri">Qo'sh</button></div>
-    <div id="rmsg" class="mut" role="status">Ilova o'zi bildirishnoma yubormaydi: muddati yaqinlari ochganingizda ko'rinadi.</div>
+    <div id="rmsg" class="mut" role="status">Telefonda eslatishi uchun qo'shilgach «🔔» havolasini bosib, kalendarda saqlang.</div>
   </form>
   <div id="rlist" class="card"></div>
 </section>
@@ -169,6 +170,18 @@ function payPanel(x){
   return box;
 }
 
+// Google Kalendar havolasi: muddatdan 5, 3 va 1 kun oldin soat 9:00 da takrorlanadigan tadbir
+// (2 kunda bir, necha marta qolgan bo'lsa shuncha)
+function calendarLink(x,today){
+  const count=[5,3,1].filter(o=>dayN(x.due)-o>=dayN(today)).length;
+  if(!count)return null;
+  const first=new Date((dayN(x.due)-(2*count-1))*864e5).toISOString().slice(0,10).replace(/-/g,"");
+  const q=new URLSearchParams({action:"TEMPLATE",text:"To'lov: "+fmt(x.amount)+(x.note?" · "+x.note:""),
+    details:"Muddat: "+x.due.split("-").reverse().join("."),dates:first+"T090000/"+first+"T091500",ctz:"Asia/Tashkent",
+    recur:"RRULE:FREQ=DAILY;INTERVAL=2;COUNT="+count});
+  return "https://calendar.google.com/calendar/render?"+q;
+}
+
 function render(){
   const entries=items.filter(x=>x.kind!=="reminder").sort(byDate);
   entryList($("recent"),entries.slice(0,10));
@@ -200,6 +213,8 @@ function render(){
     l.append(el("div",fmt(x.amount)+(x.note?" · "+x.note:"")),el("div",x.due.split("-").reverse().join(".")+" · "+(left<0?"muddati "+-left+" kun o'tdi":left===0?"bugun":left+" kun qoldi"),left<=3?"bad":"mut"));
     const b=el("button","To'landi");b.type="button";b.onclick=()=>{paying=paying===x.id?null:x.id;borrowing=false;render()};
     r.append(l,b);$("rlist").append(r);
+    const link=calendarLink(x,today);
+    if(link){const a=el("a","🔔 Telefonda eslatsin (5, 3, 1 kun oldin)","cal");a.href=link;a.target="_blank";a.rel="noopener";$("rlist").append(a)}
     if(paying===x.id)$("rlist").append(payPanel(x))}
   if(!rem.length)$("rlist").append(el("div","Faol eslatma yo'q.","mut"));
   $("nav").querySelector("[data-t=remind]").textContent="Eslatma"+(soon?" 🔴"+soon:"");
