@@ -50,6 +50,9 @@ nav button[aria-pressed=true]{color:var(--acc);background:var(--soft);font-weigh
 details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:pointer}
 .item.plain{cursor:default}
 .sub{background:var(--bg);border-radius:14px;padding:0 12px;margin-bottom:8px}
+.pay{padding:12px 0;border-top:1px solid var(--line)}.pay:first-child{border-top:0}
+.pay .acts button{font-size:14px}
+#advice p{margin:10px 0 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -84,6 +87,7 @@ details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:point
   <div class="card"><div class="mut">Xarajat</div><div class="big" id="total"></div><div id="balance" class="mut"></div></div>
   <div class="card"><svg id="donut" viewBox="0 0 42 42" aria-label="Kategoriyalar diagrammasi"></svg><div id="cats"></div></div>
   <div class="card mut" id="forecast"></div>
+  <div class="card" id="advice"></div>
   <h2>Shu davrdagi yozuvlar</h2><div id="all" class="card"></div>
 </section>
 
@@ -349,7 +353,51 @@ function renderCards(){
   fill($("lway"),ways());fill($("dway"),ways());
 }
 
-let openCat=null;
+// "Bexuda" xarajat: ilova taxmin qiladi, foydalanuvchi har bir yozuvda o'zi o'zgartira oladi (waste)
+const WASTE=/(?<![a-z'])(sigaret|nos(?![a-z'])|chilim|kalyan|pivo|aroq|energetik|gazli|shirinlik|chips|fastfud|fast food|burger|kafe|restoran|kofe|kino|o'yin|oyin|konsert|bar(?![a-z']))/;
+const isWaste=x=>x.waste??(x.category==="ko'ngilochar"||WASTE.test(norm(x.category+" "+(x.note||"")).toLowerCase()));
+let openCat=null,noting=null;
+
+function payRow(x){
+  const row=el("div",null,"pay"),top=el("div",null,"head"),left=el("div");
+  left.append(el("div",dmy(x.at.slice(0,10))+" · "+x.at.slice(11,16)),el("div",[x.pay&&payText(x),x.note].filter(Boolean).join(" · "),"mut"));
+  if(x.comment)left.append(el("div","✏️ "+x.comment,"mut"));
+  top.append(left,el("b",fmt(x.amount)));
+  const acts=el("div",null,"acts"),w=el("button",isWaste(x)?"🗑 Bexuda ✓":"🗑 Bexuda",isWaste(x)?"warn":""),n=el("button",x.comment?"✏️ Izohni o'zgartirish":"✏️ Izoh yozish");
+  w.type=n.type="button";w.setAttribute("aria-pressed",isWaste(x));
+  w.onclick=()=>save(col.doc(x.id).update({waste:!isWaste(x)}),$("msg"));
+  n.onclick=()=>{noting=noting===x.id?null:x.id;render()};
+  acts.append(w,n);row.append(top,acts);
+  if(noting===x.id){const f=el("form",null,"acts"),inp=el("input"),ok=el("button","Saqlash","pri");
+    inp.value=x.comment||"";inp.placeholder="Masalan: keyingi safar uydan olaman";inp.maxLength=200;inp.style.flex="3";
+    f.onsubmit=e=>{e.preventDefault();noting=null;save(col.doc(x.id).update({comment:inp.value.trim()}),$("msg"))};
+    f.append(inp,ok);row.append(f)}
+  return row;
+}
+
+function renderAdvice(entries,cur,today){
+  const box=$("advice"),sum=l=>l.reduce((s,x)=>s+x.amount,0);
+  const ex=cur.filter(x=>x.kind==="expense"),bad=ex.filter(isWaste),total=sum(ex),waste=sum(bad);
+  box.replaceChildren(el("div","💡 Maslahat","head"));
+  if(!ex.length){box.append(el("div","Maslahat uchun xarajat kiriting.","mut"));return}
+  if(bad.length){
+    box.append(el("p","Bexuda ketgani: "+fmt(waste)+" ("+Math.round(waste/total*100)+"%)","warn"));
+    for(const x of [...bad].sort((a,b)=>b.amount-a.amount).slice(0,5)){const r=el("div",null,"item"),l=el("div");
+      l.append(el("div",x.note||x.category),el("div",dmy(x.at.slice(0,10))+(x.comment?" · ✏️ "+x.comment:""),"mut"));
+      r.append(l,el("b",fmt(x.amount)));box.append(r)}
+  }else box.append(el("p","Bu davrda bexuda deb belgilangan xarajat yo'q. Yuqorida kategoriyani ochib, keraksizini «🗑 Bexuda» deb belgilashingiz mumkin.","mut"));
+  const month=entries.filter(x=>x.at>=today.slice(0,8)+"01");
+  const mWaste=sum(month.filter(x=>x.kind==="expense"&&isWaste(x))),mIn=sum(month.filter(x=>x.kind==="income")),mOut=sum(month.filter(x=>x.kind==="expense"));
+  const tips=[];
+  if(mWaste)tips.push("Shu oydagi bexuda xarajatning yarmini yig'sangiz, oyiga "+fmt(mWaste/2)+", bir yilda taxminan "+fmt(mWaste*6)+" bo'ladi.");
+  if(items.some(x=>x.kind==="reminder"&&x.debt&&!x.paid))tips.push("Qaytarilmagan qarzingiz bor: tejalgan pulni avval shunga ajrating.");
+  if(mIn>mOut)tips.push("Bu oy "+fmt(mIn-mOut)+" ortib turibdi. Kirimning 10% qismini ("+fmt(mIn*.1)+") pul kelgan kuni chetga olib qo'ying.");
+  else if(mIn)tips.push("Bu oy chiqim kirimdan kam emas. Yirik xaridni keyingi oyga suring.");
+  if(mWaste)tips.push("Yaxshiroq sarflash: favqulodda holat uchun zaxira (3 oylik xarajat), kitob yoki kurs, sog'liq, oilaga kerakli narsa.");
+  if(bad.length)tips.push("Bexuda narsani olishdan oldin bir kun kuting.");
+  for(const t of tips)box.append(el("p","• "+t));
+}
+
 function render(){
   renderCards();
   const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
@@ -371,9 +419,7 @@ function render(){
     r.onclick=()=>{openCat=open?null:c;render()};$("cats").append(r);
     // Shu kategoriyadagi har bir to'lov: qachon, nimadan, nima uchun
     if(open){const box=el("div",null,"sub");
-      for(const x of ex.filter(x=>x.category===c)){const row=el("div",null,"item"),left=el("div");
-        left.append(el("div",dmy(x.at.slice(0,10))+" · "+x.at.slice(11,16)),el("div",[x.pay&&payText(x),x.note].filter(Boolean).join(" · "),"mut"));
-        row.append(left,el("b",fmt(x.amount)));box.append(row)}
+      for(const x of ex.filter(x=>x.category===c))box.append(payRow(x));
       $("cats").append(box)}});
   $("donut").innerHTML=svg;$("donut").style.display=cats.length?"":"none";
   if(!cats.length)$("cats").append(el("div","Bu davrda xarajat yo'q.","mut"));
@@ -381,6 +427,7 @@ function render(){
   const spent=entries.filter(x=>x.kind==="expense"&&x.at>=mStart).reduce((s,x)=>s+x.amount,0);
   const passed=+today.slice(8),days=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).getUTCDate();
   $("forecast").textContent=spent?`Kunlik o'rtacha: ${fmt(spent/passed)}. Shu sur'atda oy oxirigacha taxminan ${fmt(spent/passed*days)} sarflaysiz.`:"Prognoz uchun shu oyda xarajat kiriting.";
+  renderAdvice(entries,cur,today);
   entryList($("all"),cur);
   renderBooks(entries,today);
   const rem=items.filter(x=>x.kind==="reminder"&&!x.paid).sort((a,b)=>a.due.localeCompare(b.due));
