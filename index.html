@@ -49,6 +49,7 @@ nav button[aria-pressed=true]{color:var(--acc);background:var(--soft);font-weigh
 [hidden]{display:none!important}
 details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:pointer}
 .item.plain{cursor:default}
+.sub{background:var(--bg);border-radius:14px;padding:0 12px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -348,6 +349,7 @@ function renderCards(){
   fill($("lway"),ways());fill($("dway"),ways());
 }
 
+let openCat=null;
 function render(){
   renderCards();
   const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
@@ -363,8 +365,16 @@ function render(){
   let off=25,svg="";$("cats").replaceChildren();
   cats.forEach(([c,v],i)=>{const p=v/total*100,color=COLORS[i%COLORS.length];
     svg+=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p;
-    const r=el("div",null,"item"),l=el("span"),d=el("span",null,"dot");d.style.background=color;
-    l.append(d,document.createTextNode(icon(c)+" "+c+" · "+Math.round(p)+"%"));r.append(l,el("b",fmt(v)));$("cats").append(r)});
+    const r=el("button",null,"item"),l=el("span"),d=el("span",null,"dot"),open=openCat===c;d.style.background=color;
+    r.type="button";r.setAttribute("aria-expanded",open);
+    l.append(d,document.createTextNode(icon(c)+" "+c+" · "+Math.round(p)+"% "+(open?"▲":"▼")));r.append(l,el("b",fmt(v)));
+    r.onclick=()=>{openCat=open?null:c;render()};$("cats").append(r);
+    // Shu kategoriyadagi har bir to'lov: qachon, nimadan, nima uchun
+    if(open){const box=el("div",null,"sub");
+      for(const x of ex.filter(x=>x.category===c)){const row=el("div",null,"item"),left=el("div");
+        left.append(el("div",dmy(x.at.slice(0,10))+" · "+x.at.slice(11,16)),el("div",[x.pay&&payText(x),x.note].filter(Boolean).join(" · "),"mut"));
+        row.append(left,el("b",fmt(x.amount)));box.append(row)}
+      $("cats").append(box)}});
   $("donut").innerHTML=svg;$("donut").style.display=cats.length?"":"none";
   if(!cats.length)$("cats").append(el("div","Bu davrda xarajat yo'q.","mut"));
   const today=nowT().slice(0,10),mStart=today.slice(0,8)+"01";
