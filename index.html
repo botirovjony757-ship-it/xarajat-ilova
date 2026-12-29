@@ -291,6 +291,7 @@ Object.assign(D,{"To'lov": ["Оплата", "Pay"], "Qidiruv": ["Поиск", "S
 Object.assign(D,{"Televidenie": ["Телевидение", "Television"], "Xosting va domenlar": ["Хостинг и домены", "Hosting and domains"], "Telefoniya": ["Телефония", "Telephony"], "Ko'ngil ochar va dam olish": ["Развлечения и отдых", "Entertainment and leisure"], "Sog'liq": ["Здоровье", "Health"], "Transport va avtoturargoh": ["Транспорт и парковка", "Transport and parking"], "Ko'chmas mulk": ["Недвижимость", "Real estate"], "Hisob raqamiga to'lov": ["Оплата на расчётный счёт", "Payment to a bank account"], "Bozorlar": ["Рынки", "Markets"], "Yuridik xizmatlar": ["Юридические услуги", "Legal services"], "Moliyaviy xizmatlar": ["Финансовые услуги", "Financial services"], "Internet to'plamlar": ["Интернет-пакеты", "Internet bundles"], "Sport": ["Спорт", "Sport"], "Sayohatlar": ["Путешествия", "Travel"], "Onlayn do'konlar": ["Интернет-магазины", "Online shops"], "Aviaparvozlar": ["Авиаперелёты", "Flights"], "Xosting": ["Хостинг", "Hosting"], "Domen": ["Домен", "Domain"], "Uy telefoni": ["Домашний телефон", "Landline"], "IP-telefoniya": ["IP-телефония", "VoIP"], "Kino": ["Кино", "Cinema"], "Konsert": ["Концерт", "Concert"], "Dam olish maskani": ["Зона отдыха", "Resort"], "Hayot sug'urtasi": ["Страхование жизни", "Life insurance"], "Mol-mulk sug'urtasi": ["Страхование имущества", "Property insurance"], "Shifoxona": ["Клиника", "Clinic"], "Dorixona": ["Аптека", "Pharmacy"], "Stomatolog": ["Стоматолог", "Dentist"], "Analiz": ["Анализы", "Lab tests"], "Avtoturargoh": ["Парковка", "Parking"], "Ijara": ["Аренда", "Rent"], "Uy xaridi": ["Покупка жилья", "Home purchase"], "Oziq-ovqat bozori": ["Продуктовый рынок", "Food market"], "Kiyim bozori": ["Вещевой рынок", "Clothing market"], "Qurilish bozori": ["Строительный рынок", "Building materials market"], "Notarius": ["Нотариус", "Notary"], "Advokat": ["Адвокат", "Lawyer"], "Sport zali": ["Спортзал", "Gym"], "Stadion": ["Стадион", "Stadium"], "Basseyn": ["Бассейн", "Pool"], "Tur paket": ["Турпакет", "Tour package"], "Mehmonxona": ["Гостиница", "Hotel"], "Bagaj": ["Багаж", "Baggage"], "sport": ["спорт", "sport"], "sayohat": ["путешествия", "travel"], "xaridlar": ["покупки", "shopping"], "xizmatlar": ["услуги", "services"], "ko'chmas mulk": ["недвижимость", "real estate"]});
 Object.assign(D,{"Elektroenergiya (jismoniy shaxs)": ["Электроэнергия (физлицо)", "Electricity (individual)"], "Elektroenergiya (penya)": ["Электроэнергия (пеня)", "Electricity (penalty)"], "Elektroenergiya (yuridik shaxs)": ["Электроэнергия (юрлицо)", "Electricity (business)"], "Gaz (jismoniy shaxs)": ["Газ (физлицо)", "Gas (individual)"], "Gaz (yuridik shaxs)": ["Газ (юрлицо)", "Gas (business)"], "Gaz (penya)": ["Газ (пеня)", "Gas (penalty)"], "Sovuq suv": ["Холодная вода", "Cold water"], "Issiq suv": ["Горячая вода", "Hot water"], "Telefon raqami": ["Номер телефона", "Phone number"], "Shaxsiy hisob raqami": ["Номер лицевого счёта", "Personal account number"], "Shartnoma yoki hisob raqami": ["Номер договора или счёта", "Contract or account number"], "Raqamni nusxalash": ["Копировать номер", "Copy the number"], "Raqam nusxalandi. Endi Click yoki Payme'ga qo'ying.": ["Номер скопирован. Вставьте его в Click или Payme.", "Copied. Paste it into Click or Payme."], "To'lagach, shu yerga yozib qo'ying": ["После оплаты запишите здесь", "After paying, record it here"], "Bu karta raqamiga o'xshaydi. Karta raqamini yozmang.": ["Похоже на номер карты. Не вводите его.", "This looks like a card number. Do not enter it."], "Orqaga": ["Назад", "Back"]});
 Object.assign(D,{"👤 Boshqa odam to'ladi": ["👤 Оплатил другой человек", "👤 Someone else paid"], "🤝 Qarz olib to'ladim": ["🤝 Оплатил в долг", "🤝 Paid with borrowed money"], "Birovga qarzga to'ladim (u qaytaradi)": ["Оплатил за другого в долг (он вернёт)", "Paid for someone as a loan (they will repay)"], "To'lagan odamning ismi": ["Имя того, кто оплатил", "Name of the payer"], "Ismni yozing.": ["Напишите имя.", "Enter the name."], "Qaytarish sanasini tanlang.": ["Выберите дату возврата.", "Choose the repay date."]});
+Object.assign(D,{"Telefon raqami to'liq emas.": ["Номер телефона неполный.", "The phone number is incomplete."]});
 const L=k=>LANG==="uz"||!Object.hasOwn(D,k)?k:D[k][LANG==="ru"?0:1];
 document.documentElement.lang=LANG;
 // Sahifadagi tayyor matnlar bir marta tarjima qilinadi (skriptlar ishga tushishidan oldin)
@@ -348,6 +349,24 @@ document.addEventListener("input",e=>{
   i.value=out;let pos=0;for(let n=0;pos<out.length&&n<before;pos++)if(out[pos]!==",")n++;
   i.setSelectionRange(pos,pos);
 },true);
+// Telefon raqami: +998 o'zi qo'yiladi, qolgan 9 raqam "90 123 45 67" ko'rinishida ajratiladi
+function localPhone(v){
+  let d=String(v).replace(/\D/g,"");
+  if(String(v).startsWith("+"))d=d.startsWith("998")?d.slice(3):"998".startsWith(d)?"":d;
+  if(d.length>=12&&d.startsWith("998"))d=d.slice(3);
+  return d.slice(0,9);
+}
+const phoneText=v=>{const d=localPhone(v);return d?["+998",d.slice(0,2),d.slice(2,5),d.slice(5,7),d.slice(7)].filter(Boolean).join(" "):""};
+document.addEventListener("input",e=>{
+  const i=e.target;if(i.type!=="tel")return;
+  const v=i.value,atEnd=i.selectionStart===v.length,before=localPhone(v.slice(0,i.selectionStart)).length;
+  const out=phoneText(v)||"+998 ";i.value=out;
+  let pos=out.length;
+  if(!atEnd){pos=Math.min(5,out.length);for(let n=0;pos<out.length&&n<before;pos++)if(/\d/.test(out[pos]))n++}
+  i.setSelectionRange(pos,pos);
+},true);
+document.addEventListener("focusin",e=>{const i=e.target;if(i.type==="tel"&&!i.value){i.value="+998 ";setTimeout(()=>i.setSelectionRange(5,5))}});
+document.addEventListener("focusout",e=>{const i=e.target;if(i.type==="tel"&&!localPhone(i.value))i.value=""});
 function classify(t){
   const low=norm(t).toLowerCase();
   for(const [c,[,words]] of Object.entries(CATS))
@@ -755,12 +774,13 @@ const accLabel=(cat,svc)=>cat==="Mobil operatorlar"||cat==="Internet to'plamlar"
 function payForm(cat,category,svc){
   const f=el("form",null,"card pform");
   const num=el("input"),saved=el("div",null,"chips"),sum=el("input"),way=el("select"),note=el("input"),lab=el("label"),again=el("input"),ok=el("button",L("Xarajatga yozish"),"pri"),m=el("div",null,"mut"),copy=el("button",L("Raqamni nusxalash"));
-  num.placeholder=L(accLabel(cat,svc));num.inputMode=cat==="Internet xizmatlar"||cat==="Onlayn do'konlar"?"text":"numeric";num.autocomplete="off";num.maxLength=30;
+  const tel=accLabel(cat,svc)==="Telefon raqami";if(tel)num.type="tel";
+  num.placeholder=tel?"+998 90 123 45 67":L(accLabel(cat,svc));num.inputMode=cat==="Internet xizmatlar"||cat==="Onlayn do'konlar"?"text":"numeric";num.autocomplete="off";num.maxLength=30;
   sum.placeholder=L("Summa");sum.inputMode="decimal";note.placeholder=L("Izoh (ixtiyoriy)");again.type="checkbox";m.setAttribute("role","status");ok.style.width="100%";copy.type="button";copy.style.marginBottom="10px";
-  const mine=accounts()[svc]||[];
+  const mine=[...new Set((accounts()[svc]||[]).map(a=>tel?phoneText(a):a).filter(Boolean))];
   for(const a of mine){const b=el("button",a);b.type="button";b.onclick=()=>{num.value=a};saved.append(b)}
   if(mine.length)num.value=mine[0];
-  copy.onclick=async()=>{const v=num.value.trim();if(!v)return;try{await navigator.clipboard.writeText(v);m.textContent=L("Raqam nusxalandi. Endi Click yoki Payme'ga qo'ying.");m.className="good"}catch(e){num.select()}};
+  copy.onclick=async()=>{const v=tel?localPhone(num.value):num.value.trim();if(!v)return;try{await navigator.clipboard.writeText(v);m.textContent=L("Raqam nusxalandi. Endi Click yoki Payme'ga qo'ying.");m.className="good"}catch(e){num.select()}};
   for(const [v,t] of [...ways(),["boshqa",L("👤 Boshqa odam to'ladi")],["qarz",L("🤝 Qarz olib to'ladim")]])way.append(new Option(t,v));
   const who=el("input"),when=el("input"),wlab=el("div",L("Qaytarish sanasi"),"mut"),llab=el("label"),lend=el("input");
   who.autocomplete="off";who.maxLength=40;when.type="date";when.setAttribute("aria-label",L("Qaytarish sanasi"));lend.type="checkbox";
@@ -773,8 +793,9 @@ function payForm(cat,category,svc){
   const links=el("div",null,"links");
   for(const [t,u] of [["Click'ni ochish ↗","https://my.click.uz"],["Payme'ni ochish ↗","https://payme.uz"]]){const a=el("a",L(t),"cal");a.href=u;a.target="_blank";a.rel="noopener";links.append(a)}
   f.append(el("div",L(accLabel(cat,svc)),"mut"),saved,num,copy,links,el("div",L("To'lagach, shu yerga yozib qo'ying"),"mut"),sum,way,llab,who,wlab,when,note,lab,ok,m);
-  f.onsubmit=async e=>{e.preventDefault();const p=parseAmount(sum.value),n=num.value.trim();m.className="bad";
+  f.onsubmit=async e=>{e.preventDefault();const p=parseAmount(sum.value),n=tel?phoneText(num.value):num.value.trim();m.className="bad";
     if(!p){m.textContent=L("Summani yozing.");return}
+    if(tel&&n&&localPhone(n).length<9){m.textContent=L("Telefon raqami to'liq emas.");return}
     if(/^\d{16}$/.test(n.replace(/\s/g,""))){m.textContent=L("Bu karta raqamiga o'xshaydi. Karta raqamini yozmang.");return}
     const name=L(svc),text=[name,n,note.value.trim()].filter(Boolean).join(" · "),w=way.value,person=who.value.trim();
     if(!who.hidden&&!person){m.textContent=L("Ismni yozing.");return}
@@ -983,6 +1004,7 @@ function profile(){
   const hide=()=>{for(const k of secret)$("pf-"+k).type=open?"text":"password";$("peye").textContent=L(open?L("Yashirish"):L("Ko'rsatish"))};
   let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   for(const k of ids)$("pf-"+k).value=data[k]||"";
+  $("pf-phone").value=phoneText(data.phone||"");
   hide();
   $("peye").onclick=()=>{open=!open;hide()};
   $("pform").onsubmit=e=>{e.preventDefault();
