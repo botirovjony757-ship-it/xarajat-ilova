@@ -9,32 +9,43 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0a7d5a">
 <style>
-:root{--bg:#f2f2f7;--card:#fff;--fg:#111;--mut:#6b6b70;--line:#e3e3e8;--acc:#0a7d5a;--bad:#c4361f}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f2f2f7;--mut:#9a9aa0;--line:#2c2c2e;--acc:#30c48d;--bad:#ff6a55}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 84px)}
+:root{--bg:#f3f5f4;--card:#fff;--fg:#101614;--mut:#67726e;--line:#e6ebe9;--acc:#0a7d5a;--acc2:#12a176;--soft:#e7f4ef;--bad:#c4361f;--warn:#b86e00;--shadow:0 1px 2px rgba(16,40,32,.06),0 6px 18px rgba(16,40,32,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0f0e;--card:#171c1a;--fg:#eef3f1;--mut:#93a19c;--line:#27302d;--acc:#2fc08b;--acc2:#1c9a6e;--soft:#14302599;--bad:#ff7460;--warn:#f0a93c;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,Roboto,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 96px)}
 main{max-width:520px;margin:auto}
-h1{font-size:28px;margin:4px 0 12px}
-h2{font-size:15px;margin:18px 4px 6px;color:var(--mut);font-weight:600}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
-input,select,button{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:0}
-button{cursor:pointer}button:disabled{opacity:.5}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+h1{font-size:22px;margin:2px 4px 12px;letter-spacing:-.3px}
+h2{font-size:13px;margin:20px 6px 8px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+input,select,button{font:inherit;font-size:16px;color:inherit;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+button{cursor:pointer}button:active{transform:scale(.98)}button:disabled{opacity:.5}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;color:#fff;font-weight:700}
 .row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
-.seg{display:flex;gap:4px;margin-bottom:10px}.seg button{flex:1;padding:7px}
-.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
-.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
-.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}.good{color:var(--acc)}
-.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);width:100%;text-align:left;border-radius:0;border-width:1px 0 0;background:none}
+.seg{display:flex;gap:4px;margin-bottom:10px;background:var(--bg);border-radius:14px;padding:4px}
+.seg button{flex:1;padding:8px;border:0;background:none;border-radius:11px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--fg);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+#period{background:var(--card)}#period button[aria-pressed=true]{background:var(--soft);color:var(--acc);box-shadow:none}
+.hero{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:22px;padding:18px;margin-bottom:12px}
+.hero .big{font-size:34px}.hero small{opacity:.85;font-size:13px;display:block}
+.pair{display:flex;gap:10px;margin-top:12px}.pair div{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}.good{color:var(--acc)}.warn{color:var(--warn)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left;border-radius:0;border-width:1px 0 0;background:none}
 .item:first-child{border-top:0}
 .item b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--line);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.head{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1;padding:9px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}
 svg{display:block;margin:0 auto 8px;width:180px;height:180px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
-nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pressed=true]{color:var(--acc);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:6px 0;font-size:11px;white-space:pre-line;line-height:1.5;border-radius:12px}
+nav button::first-line{font-size:20px}
+nav button[aria-pressed=true]{color:var(--acc);background:var(--soft);font-weight:700}
 .edit{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
 #msg{min-height:20px;margin-top:8px}
-.cal{display:block;color:var(--acc);font-size:14px;padding:0 0 10px;text-decoration:none}
+.cal{display:block;color:var(--acc);font-size:14px;padding:8px 0;text-decoration:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -44,6 +55,9 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
 <div id="status" class="card mut">Yuklanmoqda…</div>
 
 <section id="home" hidden>
+  <div class="hero"><small>Shu oy qoldiq</small><div class="big" id="hbal"></div>
+    <div class="pair"><div><small>Kirim</small><span id="hin"></span></div><div><small>Chiqim</small><span id="hout"></span></div></div>
+    <div class="pair"><div><small>Menga qaytarishi kerak</small><span id="hlent"></span></div><div><small>Shartnomadan qolgan</small><span id="hdeal"></span></div></div></div>
   <form id="add" class="card">
     <div class="seg" id="kind"><button type="button" data-k="expense" aria-pressed="true">Xarajat</button><button type="button" data-k="income" aria-pressed="false">Daromad</button></div>
     <div class="seg" id="pay"><button type="button" data-p="naqd" aria-pressed="true">💵 Naqd</button><button type="button" data-p="karta" aria-pressed="false">💳 Karta</button></div>
@@ -70,6 +84,34 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
     <div id="rmsg" class="mut" role="status">Telefonda eslatishi uchun qo'shilgach «🔔» havolasini bosib, kalendarda saqlang.</div>
   </form>
   <div id="rlist" class="card"></div>
+</section>
+<section id="lent" hidden>
+  <div class="card"><div class="mut">Menga qaytarishlari kerak</div><div class="big" id="lsum"></div></div>
+  <form id="ladd" class="card">
+    <div class="row" style="margin-bottom:8px"><input id="lwho" placeholder="Kimga qarz berdingiz?" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:8px"><input id="lamount" inputmode="decimal" placeholder="Summa" autocomplete="off"></div>
+    <label class="mut" for="ldue">Qachon so'rash kerak</label>
+    <div class="row" style="margin:4px 0 8px"><input id="ldue" type="date"></div>
+    <div class="row" style="margin-bottom:8px"><input id="lnote" placeholder="Izoh (ixtiyoriy)" autocomplete="off"></div>
+    <div class="row"><button class="pri" style="flex:1">Qarzni yozish</button></div>
+    <div id="lmsg" class="mut" role="status"></div>
+  </form>
+  <div id="llist"></div>
+</section>
+
+<section id="deal" hidden>
+  <div class="card"><div class="mut">Shartnomalardan olinishi kerak</div><div class="big" id="dsum"></div><div class="mut" id="dtotal"></div></div>
+  <form id="dadd" class="card">
+    <div class="row" style="margin-bottom:8px"><input id="dwho" placeholder="Kim bilan shartnoma?" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:8px"><input id="damount" inputmode="decimal" placeholder="Kelishilgan summa" autocomplete="off"></div>
+    <div class="row" style="margin-bottom:8px"><input id="dfirst" inputmode="decimal" placeholder="Hozir bergani (ixtiyoriy)" autocomplete="off"></div>
+    <label class="mut" for="ddue">Qolganini qachon so'rash kerak</label>
+    <div class="row" style="margin:4px 0 8px"><input id="ddue" type="date"></div>
+    <div class="row" style="margin-bottom:8px"><input id="dnote" placeholder="Nima ish / izoh" autocomplete="off"></div>
+    <div class="row"><button class="pri" style="flex:1">Shartnoma qo'shish</button></div>
+    <div id="dmsg" class="mut" role="status"></div>
+  </form>
+  <div id="dlist"></div>
 </section>
 </main>
 <nav hidden id="nav"></nav>
@@ -176,14 +218,86 @@ function calendarLink(x,today){
   const count=[5,3,1].filter(o=>dayN(x.due)-o>=dayN(today)).length;
   if(!count)return null;
   const first=new Date((dayN(x.due)-(2*count-1))*864e5).toISOString().slice(0,10).replace(/-/g,"");
-  const q=new URLSearchParams({action:"TEMPLATE",text:"To'lov: "+fmt(x.amount)+(x.note?" · "+x.note:""),
+  const q=new URLSearchParams({action:"TEMPLATE",text:(x.title||"To'lov")+": "+fmt(x.amount)+(x.note?" · "+x.note:""),
     details:"Muddat: "+x.due.split("-").reverse().join("."),dates:first+"T090000/"+first+"T091500",ctz:"Asia/Tashkent",
     recur:"RRULE:FREQ=DAILY;INTERVAL=2;COUNT="+count});
   return "https://calendar.google.com/calendar/render?"+q;
 }
 
+// Qarz (lent) va shartnoma (deal): bir xil tuzilma, payments — qaytgan yoki to'langan qismlar
+const got=x=>(x.payments||[]).reduce((s,y)=>s+y.amount,0);
+const dmy=d=>d.split("-").reverse().join(".");
+const NAV={home:"➕\nKiritish",report:"📊\nHisobot",remind:"⏰\nEslatma",lent:"🤝\nQarz",deal:"📄\nShartnoma"};
+const badge=(t,n)=>{$("nav").querySelector("[data-t="+t+"]").textContent=NAV[t]+(n?" 🔴"+n:"")};
+let taking=null;
+
+async function receive(x,sum,way,m){
+  taking=null;m.className="mut";
+  // Shartnoma puli daromad hisoblanadi; qaytgan qarz o'z pulingiz, shuning uchun daromadga qo'shilmaydi
+  if(!await save(col.doc(x.id).update({payments:[...(x.payments||[]),{amount:sum,pay:way,at:nowT()}]}),m))return;
+  if(x.kind==="deal"&&!await save(col.add({kind:"income",amount:sum,category:"shartnoma",note:x.who,pay:way,at:nowT()}),m))return;
+  m.textContent=x.who+": "+fmt(sum)+" qabul qilindi.";
+}
+
+function bookCard(x,today){
+  const have=got(x),left=Math.max(0,x.amount-have),deal=x.kind==="deal",m=$(deal?"dmsg":"lmsg");
+  const card=el("div",null,"card"),head=el("div",null,"head");
+  head.append(el("span",x.who),el("span",left?fmt(left):"✅ yopildi",left?"":"good"));
+  const bar=el("div",null,"bar"),fill=el("i");fill.style.width=Math.min(100,have/x.amount*100)+"%";bar.append(fill);
+  card.append(head,bar,el("div",(deal?"Kelishilgan: ":"Berilgan: ")+fmt(x.amount)+" · "+(deal?"Bergani: ":"Qaytargani: ")+fmt(have),"mut"));
+  if(x.note)card.append(el("div",x.note,"mut"));
+  if(x.due&&left){const n=dayN(x.due)-dayN(today);
+    card.append(el("div","So'rash: "+dmy(x.due)+" · "+(n<0?-n+" kun o'tdi":n===0?"bugun":n+" kun qoldi"),n<=0?"bad":n<=5?"warn":"mut"));
+    const link=calendarLink({amount:left,due:x.due,note:x.who,title:deal?"Shartnoma pulini so'rash":"Qarzni so'rash"},today);
+    if(link){const a=el("a","🔔 Telefonda eslatsin","cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
+  for(const y of x.payments||[])card.append(el("div","• "+dmy(y.at.slice(0,10))+" — "+fmt(y.amount)+(y.pay?" · "+payLabel[y.pay]:""),"mut"));
+  const acts=el("div",null,"acts");
+  if(left){const b=el("button",deal?"Pul berdi":"Qaytardi","pri");b.type="button";b.onclick=()=>{taking=taking===x.id?null:x.id;render()};acts.append(b)}
+  const del=el("button","O'chirish","bad");del.type="button";
+  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent="Rostdanmi?"}};
+  acts.append(del);card.append(acts);
+  if(taking===x.id&&left){const box=el("div",null,"acts"),inp=el("input");inp.inputMode="decimal";inp.value=left;inp.setAttribute("aria-label","Summa");inp.style.width="100%";
+    card.append(inp);inp.style.marginTop="10px";
+    for(const [way,label] of [["naqd","💵 Naqd"],["karta","💳 Karta"]]){const b=el("button",label);b.type="button";
+      b.onclick=()=>{const p=parseAmount(inp.value);if(!p||p.a>left){m.textContent="Summa 1 dan "+fmt(left)+" gacha bo'lsin.";m.className="bad";return}receive(x,p.a,way,m)};box.append(b)}
+    card.append(box)}
+  return card;
+}
+
+function renderBooks(entries,today){
+  const mStart=today.slice(0,8)+"01",month=entries.filter(x=>x.at>=mStart);
+  const sum=(list,f)=>list.reduce((s,x)=>s+f(x),0);
+  const inc=sum(month.filter(x=>x.kind==="income"),x=>x.amount),out=sum(month.filter(x=>x.kind==="expense"),x=>x.amount);
+  $("hbal").textContent=fmt(inc-out);$("hin").textContent=fmt(inc);$("hout").textContent=fmt(out);
+  for(const [kind,listId,sumId,head,empty] of [["lent","llist","lsum","hlent","Hali qarz yozilmagan."],["deal","dlist","dsum","hdeal","Hali shartnoma yo'q."]]){
+    const all=items.filter(x=>x.kind===kind),left=x=>Math.max(0,x.amount-got(x));
+    // ochiqlari tepada, so'rash sanasi yaqinlari birinchi
+    all.sort((a,b)=>(!left(a))-(!left(b))||(a.due||"9").localeCompare(b.due||"9"));
+    const total=fmt(sum(all,left));$(sumId).textContent=total;$(head).textContent=total;
+    $(listId).replaceChildren(...all.map(x=>bookCard(x,today)));
+    if(!all.length)$(listId).append(el("div",empty,"card mut"));
+    badge(kind,all.filter(x=>left(x)&&x.due&&dayN(x.due)<=dayN(today)).length);
+  }
+  const deals=items.filter(x=>x.kind==="deal");
+  $("dtotal").textContent="Jami kelishilgan: "+fmt(sum(deals,x=>x.amount))+" · Bergani: "+fmt(sum(deals,got));
+}
+
+async function addBook(kind,prefix,e){
+  e.preventDefault();const $v=id=>$(prefix+id).value.trim(),m=$(prefix+"msg");m.className="mut";
+  const p=parseAmount($v("amount")),who=$v("who"),due=$(prefix+"due").value;
+  const bad=t=>{m.textContent=t;m.className="bad"};
+  if(!who||!p)return bad("Ism va summani yozing.");
+  if(kind==="lent"&&!due)return bad("Qachon so'rashingizni tanlang.");
+  const first=kind==="deal"&&$v("first")?parseAmount($v("first")):null;
+  if(first&&first.a>p.a)return bad("Bergani kelishilgan summadan ko'p bo'lmasin.");
+  const data={kind,who,amount:p.a,due,note:$v("note"),payments:first?[{amount:first.a,at:nowT()}]:[],at:nowT()};
+  if(!await save(col.add(data),m))return;
+  if(first&&!await save(col.add({kind:"income",amount:first.a,category:"shartnoma",note:who,at:nowT()}),m))return;
+  $(prefix+"add").reset();m.textContent="Saqlandi.";
+}
+
 function render(){
-  const entries=items.filter(x=>x.kind!=="reminder").sort(byDate);
+  const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
   entryList($("recent"),entries.slice(0,10));
   const from=since(),cur=entries.filter(x=>x.at>=from);
   const ex=cur.filter(x=>x.kind==="expense"),total=ex.reduce((s,x)=>s+x.amount,0);
@@ -205,6 +319,7 @@ function render(){
   const passed=+today.slice(8),days=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).getUTCDate();
   $("forecast").textContent=spent?`Kunlik o'rtacha: ${fmt(spent/passed)}. Shu sur'atda oy oxirigacha taxminan ${fmt(spent/passed*days)} sarflaysiz.`:"Prognoz uchun shu oyda xarajat kiriting.";
   entryList($("all"),cur);
+  renderBooks(entries,today);
   const rem=items.filter(x=>x.kind==="reminder"&&!x.paid).sort((a,b)=>a.due.localeCompare(b.due));
   $("rlist").replaceChildren();
   let soon=0;
@@ -217,14 +332,14 @@ function render(){
     if(link){const a=el("a","🔔 Telefonda eslatsin (5, 3, 1 kun oldin)","cal");a.href=link;a.target="_blank";a.rel="noopener";$("rlist").append(a)}
     if(paying===x.id)$("rlist").append(payPanel(x))}
   if(!rem.length)$("rlist").append(el("div","Faol eslatma yo'q.","mut"));
-  $("nav").querySelector("[data-t=remind]").textContent="Eslatma"+(soon?" 🔴"+soon:"");
+  badge("remind",soon);
 }
 
 function seg(box,list,get,set){
   for(const [k,label] of list){const b=el("button",label);b.type="button";b.dataset.t=k;b.setAttribute("aria-pressed",k===get());
     b.onclick=()=>{set(k);for(const o of box.children)o.setAttribute("aria-pressed",o.dataset.t===k);openId=null;show();render()};box.append(b)}
 }
-const show=()=>{for(const t of["home","report","remind"])$(t).hidden=t!==tab};
+const show=()=>{for(const t of["home","report","remind","lent","deal"])$(t).hidden=t!==tab};
 
 let kind="expense";
 const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
@@ -337,7 +452,8 @@ $("radd").onsubmit=async e=>{
     doc:id=>({update:async p=>put(rows.map(x=>x.id===id?{...x,...p}:x)),delete:async()=>put(rows.filter(x=>x.id!==id))})};
   cb=q=>{$("status").hidden=true;$("nav").hidden=false;items=q.docs.map(d=>d.data());show();render()};
   seg($("period"),[["bugun","Bugun"],["hafta","Hafta"],["oy","Oy"],["hammasi","Hammasi"]],()=>period,k=>period=k);
-  seg($("nav"),[["home","Kiritish"],["report","Hisobot"],["remind","Eslatma"]],()=>tab,k=>tab=k);
+  seg($("nav"),Object.entries(NAV),()=>tab,k=>tab=k);
+  $("ladd").onsubmit=e=>addBook("lent","l",e);$("dadd").onsubmit=e=>addBook("deal","d",e);
   navigator.storage?.persist?.();
   emit();
 })();
