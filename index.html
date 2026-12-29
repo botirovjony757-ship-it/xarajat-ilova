@@ -44,8 +44,11 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
 
 <section id="home" hidden>
   <form id="add" class="card">
-    <div class="row"><input id="text" placeholder="50000 bozor  |  +500000 bonus" autocomplete="off" enterkeyhint="done"><button class="pri">Qo'sh</button></div>
-    <div id="msg" class="mut" role="status">Daromad oldiga + qo'ying.</div>
+    <div class="seg" id="kind"><button type="button" data-k="expense" aria-pressed="true">Xarajat</button><button type="button" data-k="income" aria-pressed="false">Daromad</button></div>
+    <div class="row" style="margin-bottom:8px"><input id="amount" inputmode="decimal" placeholder="Summa" autocomplete="off"><button type="button" id="mic" aria-label="Ovoz bilan kiritish">🎤</button></div>
+    <div class="row" style="margin-bottom:8px"><input id="purpose" placeholder="Nima uchun (naznacheniye)" autocomplete="off" enterkeyhint="done"></div>
+    <div class="row"><button class="pri" style="flex:1">Qo'sh</button></div>
+    <div id="msg" class="mut" role="status">Mikrofonni bosib ayting: «ellik ming taksiga».</div>
   </form>
   <h2>Oxirgi yozuvlar</h2><div id="recent" class="card"></div>
 </section>
@@ -179,14 +182,58 @@ function seg(box,list,get,set){
 }
 const show=()=>{for(const t of["home","report","remind"])$(t).hidden=t!==tab};
 
+let kind="expense";
+const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
+$("kind").onclick=e=>{if(e.target.dataset.k)setKind(e.target.dataset.k)};
+
+const WORDS={bir:1,ikki:2,uch:3,"to'rt":4,tort:4,besh:5,olti:6,yetti:7,sakkiz:8,"to'qqiz":9,toqqiz:9,"o'n":10,on:10,yigirma:20,"o'ttiz":30,ottiz:30,qirq:40,ellik:50,oltmish:60,yetmish:70,sakson:80,"to'qson":90,toqson:90};
+function parseWords(list){
+  let total=0,cur=0,n=0;
+  for(const raw of list){const w=raw.replace(/[.,]/g,"");
+    if(w in WORDS)cur+=WORDS[w];
+    else if(w==="yuz")cur=(cur||1)*100;
+    else if(w==="ming"||w==="million"){total+=(cur||1)*(w==="ming"?1e3:1e6);cur=0}
+    else break;
+    n++}
+  total+=cur;
+  return total?{a:total,n}:null;
+}
+// Ovozdan olingan gapda summa istalgan joyda bo'lishi mumkin: avval raqam, keyin so'z bilan aytilgani qidiriladi
+function parseVoice(text){
+  const t=norm(text).toLowerCase().replace(/[.!?]+$/,"").trim();
+  const i=t.search(/\d/);
+  if(i>=0){const p=parseAmount(t.slice(i));if(p)return{a:p.a,rest:(t.slice(0,i)+p.rest).trim()}}
+  const list=t.split(/\s+/);
+  for(let k=0;k<list.length;k++){const p=parseWords(list.slice(k));
+    // "bir kilo" kabi kichik sonlar summa emas
+    if(p&&p.a>=100){const rest=[...list.slice(0,k),...list.slice(k+p.n)].join(" ").replace(/(^| )(so'm|som|sum)(?= |$)/,"").trim();return{a:p.a,rest}}}
+  return null;
+}
+
+let listening=null;
+$("mic").onclick=()=>{
+  const m=$("msg"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const say=(t,bad)=>{m.textContent=t;m.className=bad?"bad":"mut"};
+  if(listening){listening.stop();return}
+  if(!SR){say("Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching.",true);return}
+  const r=new SR();r.lang="uz-UZ";r.interimResults=false;r.maxAlternatives=1;
+  let got=false;
+  r.onresult=e=>{got=true;const text=e.results[0][0].transcript,p=parseVoice(text);
+    if(p){$("amount").value=p.a;$("purpose").value=p.rest;say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
+    else{$("purpose").value=text;say("Summani ajratolmadim, uni qo'lda yozing.",true)}};
+  r.onerror=e=>{got=true;say(e.error==="not-allowed"?"Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.":e.error==="network"?"Ovoz uchun internet kerak.":"Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
+  r.onend=()=>{listening=null;$("mic").textContent="🎤";if(!got)say("Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
+  listening=r;$("mic").textContent="⏹";say("Tinglayapman…");r.start();
+};
+
 $("add").onsubmit=async e=>{
-  e.preventDefault();const raw=$("text").value.trim(),p=parseAmount(raw),m=$("msg");m.className="mut";
-  if(!p){m.textContent="Summani boshiga yozing. Masalan: 50000 taksi";m.className="bad";return}
+  e.preventDefault();const p=parseAmount($("amount").value),m=$("msg");m.className="mut";
+  if(!p){m.textContent="Summani yozing. Masalan: 50000";m.className="bad";return}
+  const text=[p.rest,$("purpose").value.trim()].filter(Boolean).join(" ");
   let data;
-  if(raw.startsWith("+")){const [src,...n]=p.rest.split(/\s+/);data={kind:"income",amount:p.a,category:(src||"boshqa").toLowerCase(),note:n.join(" "),at:nowT()}}
-  else data={kind:"expense",amount:p.a,category:p.rest?classify(p.rest):"boshqa",note:p.rest,at:nowT()};
-  $("text").value="";m.textContent="Qo'shildi: "+fmt(data.amount)+" — "+data.category;
-  if(!await save(col.add(data),m))$("text").value=raw;
+  if(kind==="income"){const [src,...n]=text.split(/\s+/);data={kind,amount:p.a,category:(src||"boshqa").toLowerCase(),note:n.join(" "),at:nowT()}}
+  else data={kind,amount:p.a,category:text?classify(text):"boshqa",note:text,at:nowT()};
+  if(await save(col.add(data),m)){m.textContent="Qo'shildi: "+fmt(data.amount)+" — "+data.category;$("add").reset();setKind("expense")}
 };
 $("radd").onsubmit=async e=>{
   e.preventDefault();const p=parseAmount($("ramount").value),due=$("rdate").value,m=$("rmsg");
