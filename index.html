@@ -64,7 +64,7 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
 
 <section id="remind" hidden>
   <form id="radd" class="card">
-    <div class="row" style="margin-bottom:8px"><input id="ramount" inputmode="decimal" placeholder="Summa"><input id="rdate" type="date" aria-label="Muddat"></div>
+    <div class="row" style="margin-bottom:8px"><button type="button" id="rmic" aria-label="Eslatmani ovoz bilan aytish">🎤</button><input id="ramount" inputmode="decimal" placeholder="Summa"><input id="rdate" type="date" aria-label="Muddat"></div>
     <div class="row"><input id="rnote" placeholder="Izoh"><button class="pri">Qo'sh</button></div>
     <div id="rmsg" class="mut" role="status">Ilova o'zi bildirishnoma yubormaydi: muddati yaqinlari ochganingizda ko'rinadi.</div>
   </form>
@@ -243,21 +243,57 @@ let pay="naqd";
 const setPay=k=>{pay=k;for(const b of $("pay").children)b.setAttribute("aria-pressed",b.dataset.p===k)};
 $("pay").onclick=e=>{if(e.target.dataset.p)setPay(e.target.dataset.p)};
 let listening=null;
-$("mic").onclick=()=>{
-  const m=$("msg"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(btn,m,onText){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const say=(t,bad)=>{m.textContent=t;m.className=bad?"bad":"mut"};
   if(listening){listening.stop();return}
   if(!SR){say("Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching.",true);return}
   const r=new SR();r.lang="uz-UZ";r.interimResults=false;r.maxAlternatives=1;
   let got=false;
-  r.onresult=e=>{got=true;const text=e.results[0][0].transcript,p=parseVoice(text);
-    const way=norm(text).toLowerCase().match(/(^| )(karta|plastik|naqd|naxt)/);if(way)setPay(/naqd|naxt/.test(way[2])?"naqd":"karta");
-    if(p){$("amount").value=p.a;$("purpose").value=p.rest.replace(/(^| )(karta|plastik|naqd|naxt)[a-z']*/g,"").trim();say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
-    else{$("purpose").value=text;say("Summani ajratolmadim, uni qo'lda yozing.",true)}};
+  r.onresult=e=>{got=true;onText(e.results[0][0].transcript,say)};
   r.onerror=e=>{got=true;say(e.error==="not-allowed"?"Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.":e.error==="network"?"Ovoz uchun internet kerak.":"Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
-  r.onend=()=>{listening=null;$("mic").textContent="🎤";if(!got)say("Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
-  listening=r;$("mic").textContent="⏹";say("Tinglayapman…");r.start();
-};
+  r.onend=()=>{listening=null;btn.textContent="🎤";if(!got)say("Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
+  listening=r;btn.textContent="⏹";say("Tinglayapman…");r.start();
+}
+$("mic").onclick=()=>listen($("mic"),$("msg"),(text,say)=>{
+  const p=parseVoice(text),way=norm(text).toLowerCase().match(/(^| )(karta|plastik|naqd|naxt)/);
+  if(way)setPay(/naqd|naxt/.test(way[2])?"naqd":"karta");
+  if(p){$("amount").value=p.a;$("purpose").value=p.rest.replace(/(^| )(karta|plastik|naqd|naxt)[a-z']*/g,"").trim();say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
+  else{$("purpose").value=text;say("Summani ajratolmadim, uni qo'lda yozing.",true)}});
+
+const MONTHS=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sent[ya]*br","okt[ya]*br","noyabr","dekabr"];
+// Gapdan sanani ajratadi: "bugun", "ertaga", "3 kundan keyin", "bir haftadan keyin", "25 yanvarda", "25.01"
+function parseDue(text,today){
+  let t=norm(text).toLowerCase().replace(/[!?]+/g," ").replace(/\.+$/,"");
+  const base=new Date(today+"T00:00:00Z");
+  const iso=d=>d.toISOString().slice(0,10);
+  const plus=n=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+  const cut=m=>(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/\s+/g," ").trim();
+  const onDay=(day,mon,year)=>{const y=year||+today.slice(0,4);let d=new Date(Date.UTC(y,mon-1,day));
+    if(d.getUTCDate()!==day||d.getUTCMonth()!==mon-1)return null;
+    if(!year&&iso(d)<today)d=new Date(Date.UTC(y+1,mon-1,day));
+    return iso(d)};
+  let m,due;
+  for(let i=0;i<12;i++){
+    m=t.match(new RegExp("(\\d{1,2})\\s*-?\\s*(?:chi\\s+)?(?:"+MONTHS[i]+")[a-z']*"))||t.match(new RegExp("(?<![a-z'])(?:"+MONTHS[i]+")(?:ning)?\\s+(\\d{1,2})(?!\\d)(?:\\s*-?\\s*(?:sana|kun)[a-z']*)?"));
+    if(m&&(due=onDay(+m[1],i+1)))return{due,rest:cut(m)}}
+  m=t.match(/(?<![\d.])(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?(?![\d.])/);
+  if(m&&(due=onDay(+m[1],+m[2],m[3]&&+m[3])))return{due,rest:cut(m)};
+  m=t.match(/(?<![a-z'])(\d+|[a-z']+)\s+(kun|hafta|oy)dan\s+(?:keyin|so'ng)/);
+  if(m){const n=/^\d+$/.test(m[1])?+m[1]:WORDS[m[1]];
+    if(n){if(m[2]!=="oy")return{due:plus(n*(m[2]==="hafta"?7:1)),rest:cut(m)};
+      const y=base.getUTCFullYear(),mo=base.getUTCMonth()+n,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+      return{due:iso(new Date(Date.UTC(y,mo,Math.min(base.getUTCDate(),last)))),rest:cut(m)}}}
+  m=t.match(/(?<![a-z'])(bugun|indinga|ertaga)[a-z']*/);
+  if(m)return{due:plus({bugun:0,ertaga:1,indinga:2}[m[1]]),rest:cut(m)};
+  return{due:null,rest:t.trim()};
+}
+$("rmic").onclick=()=>listen($("rmic"),$("rmsg"),(text,say)=>{
+  const d=parseDue(text,nowT().slice(0,10)),p=parseVoice(d.rest);
+  $("rdate").value=d.due||"";$("ramount").value=p?p.a:"";$("rnote").value=p?p.rest:d.rest;
+  const miss=[p?null:"summani",d.due?null:"sanani"].filter(Boolean);
+  if(miss.length)say("Eshitdim: «"+text+"». Men "+miss.join(" va ")+" tushunmadim, qo'lda kiriting.",true);
+  else say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")});
 
 $("add").onsubmit=async e=>{
   e.preventDefault();const p=parseAmount($("amount").value),m=$("msg");m.className="mut";
