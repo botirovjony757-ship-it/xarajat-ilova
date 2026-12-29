@@ -45,6 +45,7 @@ nav button{flex:1;border:0;background:none;color:var(--mut)}nav button[aria-pres
 <section id="home" hidden>
   <form id="add" class="card">
     <div class="seg" id="kind"><button type="button" data-k="expense" aria-pressed="true">Xarajat</button><button type="button" data-k="income" aria-pressed="false">Daromad</button></div>
+    <div class="seg" id="pay"><button type="button" data-p="naqd" aria-pressed="true">💵 Naqd</button><button type="button" data-p="karta" aria-pressed="false">💳 Karta</button></div>
     <div class="row" style="margin-bottom:8px"><input id="amount" inputmode="decimal" placeholder="Summa" autocomplete="off"><button type="button" id="mic" aria-label="Ovoz bilan kiritish">🎤</button></div>
     <div class="row" style="margin-bottom:8px"><input id="purpose" placeholder="Nima uchun (naznacheniye)" autocomplete="off" enterkeyhint="done"></div>
     <div class="row"><button class="pri" style="flex:1">Qo'sh</button></div>
@@ -125,7 +126,7 @@ function entryList(box,list){
   for(const x of list){
     const b=el("button",null,"item");b.type="button";
     const left=el("div");const inc=x.kind==="income";
-    left.append(el("div",(inc?"💰 ":icon(x.category)+" ")+x.category),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.note?" · "+x.note:""),"mut"));
+    left.append(el("div",(inc?"💰 ":icon(x.category)+" ")+x.category),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.pay?" · "+(x.pay==="karta"?"💳 karta":"💵 naqd"):"")+(x.note?" · "+x.note:""),"mut"));
     b.append(left,el("b",(inc?"+":"")+fmt(x.amount),inc?"good":""));
     b.onclick=()=>{openId=openId===x.id?null:x.id;render()};
     box.append(b);
@@ -149,7 +150,8 @@ function render(){
   const ex=cur.filter(x=>x.kind==="expense"),total=ex.reduce((s,x)=>s+x.amount,0);
   const income=cur.filter(x=>x.kind==="income").reduce((s,x)=>s+x.amount,0);
   $("total").textContent=fmt(total);
-  $("balance").textContent="Kirim: +"+fmt(income)+" · Qoldiq: "+fmt(income-total);
+  const by=k=>fmt(ex.filter(x=>x.pay===k).reduce((s,x)=>s+x.amount,0));
+  $("balance").textContent="Kirim: +"+fmt(income)+" · Qoldiq: "+fmt(income-total)+" · Naqd: "+by("naqd")+" · Karta: "+by("karta");
   const sums={};for(const x of ex)sums[x.category]=(sums[x.category]||0)+x.amount;
   const cats=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
   let off=25,svg="";$("cats").replaceChildren();
@@ -210,6 +212,9 @@ function parseVoice(text){
   return null;
 }
 
+let pay="naqd";
+const setPay=k=>{pay=k;for(const b of $("pay").children)b.setAttribute("aria-pressed",b.dataset.p===k)};
+$("pay").onclick=e=>{if(e.target.dataset.p)setPay(e.target.dataset.p)};
 let listening=null;
 $("mic").onclick=()=>{
   const m=$("msg"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -219,7 +224,8 @@ $("mic").onclick=()=>{
   const r=new SR();r.lang="uz-UZ";r.interimResults=false;r.maxAlternatives=1;
   let got=false;
   r.onresult=e=>{got=true;const text=e.results[0][0].transcript,p=parseVoice(text);
-    if(p){$("amount").value=p.a;$("purpose").value=p.rest;say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
+    const way=norm(text).toLowerCase().match(/(^| )(karta|plastik|naqd|naxt)/);if(way)setPay(/naqd|naxt/.test(way[2])?"naqd":"karta");
+    if(p){$("amount").value=p.a;$("purpose").value=p.rest.replace(/(^| )(karta|plastik|naqd|naxt)[a-z']*/g,"").trim();say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
     else{$("purpose").value=text;say("Summani ajratolmadim, uni qo'lda yozing.",true)}};
   r.onerror=e=>{got=true;say(e.error==="not-allowed"?"Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.":e.error==="network"?"Ovoz uchun internet kerak.":"Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
   r.onend=()=>{listening=null;$("mic").textContent="🎤";if(!got)say("Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
@@ -233,6 +239,7 @@ $("add").onsubmit=async e=>{
   let data;
   if(kind==="income"){const [src,...n]=text.split(/\s+/);data={kind,amount:p.a,category:(src||"boshqa").toLowerCase(),note:n.join(" "),at:nowT()}}
   else data={kind,amount:p.a,category:text?classify(text):"boshqa",note:text,at:nowT()};
+  data.pay=pay;
   if(await save(col.add(data),m)){m.textContent="Qo'shildi: "+fmt(data.amount)+" — "+data.category;$("add").reset();setKind("expense")}
 };
 $("radd").onsubmit=async e=>{
