@@ -59,10 +59,10 @@ body.locked main,body.locked nav{display:none!important}
 #dots{font-size:34px;letter-spacing:14px;margin:14px 0;min-height:48px}
 #keys{display:grid;grid-template-columns:repeat(3,70px);gap:12px}
 #lock h1{margin-top:auto}
-#lock .extra{margin-bottom:auto}
 #lock>*{flex-shrink:0}
 #keys button{height:70px;border-radius:50%;font-size:26px}
 #lock .extra{margin-top:16px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}
+#nav button{min-width:0;padding-left:0;padding-right:0;font-size:11px;white-space:pre-line;overflow:hidden}
 </style>
 </head>
 <body class="locked">
@@ -72,6 +72,7 @@ body.locked main,body.locked nav{display:none!important}
   <div id="lerr" class="bad" role="status"></div>
   <div id="keys"></div>
   <div class="extra" id="lextra"></div>
+  <div class="seg" id="llangs" style="margin:14px 0 auto"></div>
 </div>
 <main>
 <h1>Xarajat Tracker</h1>
@@ -101,9 +102,6 @@ body.locked main,body.locked nav{display:none!important}
     <textarea id="ptext" rows="6" placeholder="Chiqim: 10 000 UZS … xabarini shu yerga qo'ying. Bir nechtasini birdan qo'yish ham mumkin."></textarea>
     <div class="row" style="margin-top:8px"><button type="button" class="pri" id="pbtn" style="flex:1">Ajratib qo'shish</button></div>
     <div id="pmsg" class="mut" role="status"></div></details></div>
-  <div class="card"><details><summary>🔒 Parol va himoya</summary><div class="acts" style="flex-wrap:wrap">
-    <button type="button" id="locknow">Hozir qulflash</button><button type="button" id="pinchange">Parolni almashtirish</button><button type="button" id="bioon" hidden>Face ID / barmoq izini yoqish</button></div>
-    <div id="secmsg" class="mut" role="status"></div></details></div>
   <h2>Oxirgi yozuvlar</h2><div id="recent" class="card"></div>
 </section>
 
@@ -170,13 +168,63 @@ body.locked main,body.locked nav{display:none!important}
   </form>
   <div id="glist"></div>
 </section>
+<section id="profile" hidden>
+  <div class="card"><div class="head"><span>🌐 Til</span></div><div class="seg" id="langs"></div></div>
+  <form id="pform" class="card">
+    <div class="head"><span>👤 Shaxsiy ma'lumotlar</span></div>
+    <label class="mut" for="pf-name">Familiya, ism, sharif</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-name" type="text" maxlength="80" autocomplete="off"></div>
+    <label class="mut" for="pf-phone">Telefon</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-phone" type="tel" maxlength="20" autocomplete="off"></div>
+    <label class="mut" for="pf-birth">Tug'ilgan sana</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-birth" type="date" maxlength="10" autocomplete="off"></div>
+    <label class="mut" for="pf-passport">Pasport seriyasi va raqami</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-passport" type="text" maxlength="12" autocomplete="off"></div>
+    <label class="mut" for="pf-pinfl">JSHSHIR (PINFL)</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-pinfl" type="text" maxlength="14" autocomplete="off"></div>
+    <label class="mut" for="pf-issuer">Kim tomonidan berilgan</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-issuer" type="text" maxlength="80" autocomplete="off"></div>
+    <label class="mut" for="pf-issued">Berilgan sana</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-issued" type="date" maxlength="10" autocomplete="off"></div>
+    <label class="mut" for="pf-expiry">Amal qilish muddati</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-expiry" type="date" maxlength="10" autocomplete="off"></div>
+    <label class="mut" for="pf-address">Manzil</label>
+    <div class="row" style="margin:4px 0 8px"><input id="pf-address" type="text" maxlength="120" autocomplete="off"></div>
+    <div class="row"><button class="pri" style="flex:1">Saqlash</button><button type="button" id="peye">Ko'rsatish</button></div>
+    <div class="mut" style="margin-top:6px">Ma'lumot faqat shu telefonda saqlanadi, hech qayerga yuborilmaydi. U shifrlanmagan.</div>
+    <div class="acts"><button type="button" id="pdel" class="bad">Ma'lumotni o'chirish</button></div>
+    <div id="pfmsg" class="mut" role="status"></div>
+  </form>
+  <div class="card"><details><summary>🔒 Parol va himoya</summary><div class="acts" style="flex-wrap:wrap">
+    <button type="button" id="locknow">Hozir qulflash</button><button type="button" id="pinchange">Parolni almashtirish</button><button type="button" id="bioon" hidden>Face ID / barmoq izini yoqish</button></div>
+    <div id="secmsg" class="mut" role="status"></div></details></div>
+</section>
 </main>
 <nav hidden id="nav"></nav>
 <script>
-const CATS={ovqat:["🍲","ovqat non sut gosht go'sht sabzavot meva oshxona kafe restoran tushlik nonushta kechki bozor do'kon dokon market supermarket minimarket choy kofe osh somsa fastfud"],
-transport:["🚕","taksi avtobus benzin yoqilg'i yoqilgi metro transport yo'lkira yolkira mashina moshina parkovka yandex"],
-kommunal:["💡","svet elektr gaz suv kommunal ijara uy-joy uyjoy internet wifi domofon"],
-"sog'liq":["💊","dori shifokor klinika analiz vrach dorixona stomatolog massaj vitamin"],
+// Til: o'zbekcha matn kalit hisoblanadi; D[matn] = [ruscha, inglizcha]
+const LANGS={uz:"O'zbekcha",ru:"Русский",en:"English"};
+const LANG=localStorage.getItem("xarajat-lang") in LANGS?localStorage.getItem("xarajat-lang"):"uz";
+const D={"Yuklanmoqda…": ["Загрузка…", "Loading…"], "Shu oy qoldiq": ["Остаток за месяц", "This month's balance"], "Kirim": ["Доход", "Income"], "Chiqim": ["Расход", "Expenses"], "Menga qaytarishi kerak": ["Мне должны вернуть", "Owed to me"], "Shartnomadan qolgan": ["Остаток по договорам", "Left on contracts"], "💳 Kartalarim": ["💳 Мои карты", "💳 My cards"], "+ Karta qo'shish": ["+ Добавить карту", "+ Add card"], "Nomi: Uzcard, Humo…": ["Название: Uzcard, Humo…", "Name: Uzcard, Humo…"], "Hozirgi qoldiq": ["Текущий остаток", "Current balance"], "Qo'sh": ["Добавить", "Add"], "Faqat nom yozing. Karta raqami yoki parol kerak emas.": ["Напишите только название. Номер карты и пароль не нужны.", "Enter a name only. No card number or password needed."], "Xarajat": ["Расход", "Expense"], "Daromad": ["Доход", "Income"], "💵 Naqd": ["💵 Наличные", "💵 Cash"], "💳 Karta": ["💳 Карта", "💳 Card"], "Qaysi karta": ["Какая карта", "Which card"], "Summa": ["Сумма", "Amount"], "Ovoz bilan kiritish": ["Голосовой ввод", "Voice input"], "Nima uchun (naznacheniye)": ["Назначение (на что)", "Purpose (what for)"], "Mikrofonni bosib ayting: «ellik ming taksiga».": ["Нажмите микрофон и скажите: «50 тысяч такси».", "Tap the mic and say: “50 thousand taxi”."], "📋 Bank xabarini qo'yish": ["📋 Вставить сообщение банка", "📋 Paste a bank message"], "Chiqim: 10 000 UZS … xabarini shu yerga qo'ying. Bir nechtasini birdan qo'yish ham mumkin.": ["Вставьте сюда сообщение «Chiqim: 10 000 UZS …». Можно сразу несколько.", "Paste a “Chiqim: 10 000 UZS …” message here. Several at once also work."], "Ajratib qo'shish": ["Распознать и добавить", "Read and add"], "🔒 Parol va himoya": ["🔒 Пароль и защита", "🔒 Password and security"], "Hozir qulflash": ["Заблокировать", "Lock now"], "Parolni almashtirish": ["Сменить пароль", "Change PIN"], "Face ID / barmoq izini yoqish": ["Включить Face ID / отпечаток", "Turn on Face ID / fingerprint"], "Oxirgi yozuvlar": ["Последние записи", "Recent entries"], "Shu davrdagi yozuvlar": ["Записи за период", "Entries for this period"], "Kategoriyalar diagrammasi": ["Диаграмма категорий", "Category chart"], "Eslatmani ovoz bilan aytish": ["Сказать напоминание голосом", "Say a reminder"], "Muddat": ["Срок", "Due date"], "Izoh": ["Комментарий", "Note"], "Telefonda eslatishi uchun qo'shilgach «🔔» havolasini bosib, kalendarda saqlang.": ["Чтобы телефон напомнил, после добавления нажмите «🔔» и сохраните в календаре.", "To get a phone reminder, tap “🔔” after adding and save it to the calendar."], "Menga qaytarishlari kerak": ["Мне должны вернуть", "Owed to me"], "Kimga qarz berdingiz?": ["Кому вы дали в долг?", "Who did you lend to?"], "Qachon so'rash kerak": ["Когда попросить вернуть", "When to ask for it"], "Qayerdan berdingiz": ["Откуда дали", "Paid from"], "Izoh (ixtiyoriy)": ["Комментарий (необязательно)", "Note (optional)"], "Qarzni yozish": ["Записать долг", "Save the loan"], "Shartnomalardan olinishi kerak": ["Ожидается по договорам", "Due from contracts"], "Kim bilan shartnoma?": ["С кем договор?", "Contract with whom?"], "Kelishilgan summa": ["Сумма договора", "Agreed amount"], "Hozir bergani (ixtiyoriy)": ["Уже заплатил (необязательно)", "Paid now (optional)"], "Bergan puli qayerga tushdi": ["Куда поступили деньги", "Where the money went"], "Qolganini qachon so'rash kerak": ["Когда попросить остаток", "When to ask for the rest"], "Nima ish / izoh": ["Что за работа / комментарий", "Job / note"], "Shartnoma qo'shish": ["Добавить договор", "Add contract"], "Shu oy rejalar uchun yig'ish kerak": ["Отложить на цели в этом месяце", "To save for goals this month"], "Maqsad: Turkiyaga sayohat": ["Цель: поездка в Турцию", "Goal: trip to Turkey"], "Qancha kerak": ["Сколько нужно", "How much is needed"], "Qaysi oyga": ["К какому месяцу", "By which month"], "Har oyning nechanchi kuni eslatsin (1–28)": ["В какой день месяца напоминать (1–28)", "Reminder day of month (1–28)"], "Reja tuzish": ["Создать цель", "Create goal"], "Parol": ["Пароль", "PIN"], "Parolni kiriting": ["Введите пароль", "Enter your PIN"], "4 xonali yangi parol o'ylab toping": ["Придумайте 4-значный пароль", "Choose a new 4-digit PIN"], "Parolni yana bir marta kiriting": ["Введите пароль ещё раз", "Enter the PIN again"], "Face ID yoki barmoq izi bilan ham kirasizmi?": ["Входить по Face ID или отпечатку?", "Also unlock with Face ID or fingerprint?"], "Ha, yoqish": ["Да, включить", "Yes, turn on"], "Yoqilmadi. Keyinroq «Parol va himoya»dan urinib ko'ring.": ["Не включилось. Попробуйте позже в «Пароль и защита».", "Could not turn on. Try later under “Password and security”."], "Keyinroq": ["Позже", "Later"], "👆 Face ID / barmoq izi": ["👆 Face ID / отпечаток", "👆 Face ID / fingerprint"], "Parolni unutdim": ["Забыл пароль", "Forgot PIN"], "Tasdiqlanmadi. Parolni kiriting.": ["Не подтверждено. Введите пароль.", "Not confirmed. Enter your PIN."], "OCHIRISH": ["УДАЛИТЬ", "DELETE"], "OCHIRISH deb yozing": ["Напишите УДАЛИТЬ", "Type DELETE"], "Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi.": ["Пароль восстановить нельзя. Все записи, карты, долги, цели и профиль будут удалены.", "The PIN cannot be recovered. All entries, cards, loans, goals and the profile will be erased."], "Hammasini o'chirish": ["Удалить всё", "Erase everything"], "Bekor qilish": ["Отмена", "Cancel"], "Parollar mos kelmadi, qaytadan.": ["Пароли не совпали, ещё раз.", "PINs do not match, try again."], " soniyadan keyin urinib ko'ring.": [" сек. — потом попробуйте снова.", " seconds, then try again."], "Ko'p xato. 30 soniya kuting.": ["Много ошибок. Подождите 30 секунд.", "Too many tries. Wait 30 seconds."], "Parol noto'g'ri.": ["Неверный пароль.", "Wrong PIN."], "Yoqildi.": ["Включено.", "Turned on."], "Yoqilmadi.": ["Не включилось.", "Could not turn on."], " so'm": [" сум", " UZS"], "Saqlanmadi: telefon xotirasini tekshirib, qayta urinib ko'ring.": ["Не сохранено: проверьте память телефона.", "Not saved: check the phone storage."], "Hali yozuv yo'q.": ["Записей пока нет.", "No entries yet."], "Kategoriya": ["Категория", "Category"], "O'chirish": ["Удалить", "Delete"], "Rostdan o'chirilsinmi?": ["Точно удалить?", "Really delete?"], "Rostdanmi?": ["Точно?", "Sure?"], "💵 naqd": ["💵 наличные", "💵 cash"], "💳 karta": ["💳 карта", "💳 card"], "🤝 qarz olib": ["🤝 в долг", "🤝 borrowed"], "To'landi. Qarzni qaytarish eslatmasi qo'shildi.": ["Оплачено. Напоминание о возврате долга добавлено.", "Paid. A reminder to repay was added."], "To'landi deb yozildi.": ["Отмечено как оплачено.", "Marked as paid."], "Nimadan to'landi?": ["Чем оплачено?", "Paid with?"], "🤝 Qarz olib": ["🤝 Взял в долг", "🤝 Borrowed"], "Kimdan qarz oldingiz?": ["У кого взяли в долг?", "Borrowed from whom?"], "Qaytarish sanasi": ["Дата возврата", "Repay date"], "Saqlash": ["Сохранить", "Save"], "Kimdan va qaytarish sanasini yozing.": ["Укажите у кого и дату возврата.", "Enter who and the repay date."], "To'lov": ["Оплата", "Payment"], "Muddat: ": ["Срок: ", "Due:"], "Qarzni qaytarish: ": ["Вернуть долг: ", "Repay:"], " qabul qilindi.": [" принято.", " received."], "✅ yopildi": ["✅ закрыто", "✅ closed"], "Kelishilgan: ": ["Договор: ", "Agreed:"], "Berilgan: ": ["Дано: ", "Lent:"], "Bergani: ": ["Оплачено: ", "Paid:"], "Qaytargani: ": ["Возвращено: ", "Returned:"], "So'rash: ": ["Спросить: ", "Ask:"], " kun o'tdi": [" дн. назад", " days ago"], " kun qoldi": [" дн. осталось", " days left"], "Shartnoma pulini so'rash": ["Попросить деньги по договору", "Ask for the contract money"], "Qarzni so'rash": ["Попросить долг", "Ask for the loan back"], "🔔 Telefonda eslatsin": ["🔔 Напомнить на телефоне", "🔔 Remind me on the phone"], "Berilgan joyi: ": ["Дано из: ", "Paid from:"], "Pul berdi": ["Заплатил", "They paid"], "Qaytardi": ["Вернул", "They returned"], "Summa 1 dan ": ["Сумма от 1 до ", "Amount must be from 1 to"], " gacha bo'lsin.": [".", "."], "Hali qarz yozilmagan.": ["Долгов пока нет.", "No loans yet."], "Hali shartnoma yo'q.": ["Договоров пока нет.", "No contracts yet."], "Jami kelishilgan: ": ["Всего по договорам: ", "Total agreed:"], " · Bergani: ": [" · Оплачено: ", " · Paid:"], "Ism va summani yozing.": ["Напишите имя и сумму.", "Enter a name and an amount."], "Qachon so'rashingizni tanlang.": ["Выберите дату.", "Choose the date to ask."], "Bergani kelishilgan summadan ko'p bo'lmasin.": ["Оплата не может быть больше суммы договора.", "Paid amount cannot exceed the agreed amount."], "Saqlandi.": ["Сохранено.", "Saved."], "Qoldiqni to'g'rilash": ["Исправить остаток", "Correct balance"], "Haqiqiy qoldiq": ["Реальный остаток", "Actual balance"], "Qoldiqni raqam bilan yozing.": ["Напишите остаток цифрами.", "Enter the balance as a number."], "Hali karta qo'shilmagan.": ["Карт пока нет.", "No cards yet."], "🗑 Bexuda ✓": ["🗑 Лишняя трата ✓", "🗑 Wasteful ✓"], "🗑 Bexuda": ["🗑 Лишняя трата", "🗑 Wasteful"], "✏️ Izohni o'zgartirish": ["✏️ Изменить комментарий", "✏️ Edit note"], "✏️ Izoh yozish": ["✏️ Комментировать", "✏️ Add note"], "Masalan: keyingi safar uydan olaman": ["Например: в следующий раз возьму из дома", "E.g. next time I'll bring it from home"], "💡 Maslahat": ["💡 Совет", "💡 Advice"], "Maslahat uchun xarajat kiriting.": ["Добавьте расходы, чтобы получить совет.", "Add expenses to get advice."], "Bexuda ketgani: ": ["Лишние траты: ", "Wasted:"], "Bu davrda bexuda deb belgilangan xarajat yo'q. Yuqorida kategoriyani ochib, keraksizini «🗑 Bexuda» deb belgilashingiz mumkin.": ["За период лишних трат не отмечено. Откройте категорию выше и отметьте «🗑 Лишняя трата».", "No wasteful expenses marked. Open a category above and mark one as “🗑 Wasteful”."], "Shu oydagi bexuda xarajatning yarmini yig'sangiz, oyiga ": ["Если откладывать половину лишних трат этого месяца, в месяц будет ", "Save half of this month's waste: per month"], ", bir yilda taxminan ": [", за год примерно ", ", per year about"], " bo'ladi.": [".", "."], "Qaytarilmagan qarzingiz bor: tejalgan pulni avval shunga ajrating.": ["У вас есть долг: сначала направьте сэкономленное на него.", "You have an unpaid debt: put savings toward it first."], "Bu oy ": ["В этом месяце остаётся ", "This month you have"], " ortib turibdi. Kirimning 10% qismini (": [". Отложите 10% дохода (", " left over. Set aside 10% of income ("], ") pul kelgan kuni chetga olib qo'ying.": [") в день получения.", ") on payday."], "Bu oy chiqim kirimdan kam emas. Yirik xaridni keyingi oyga suring.": ["Расходы не меньше доходов. Крупную покупку перенесите на следующий месяц.", "Spending is not below income. Move big purchases to next month."], "Yaxshiroq sarflash: favqulodda holat uchun zaxira (3 oylik xarajat), kitob yoki kurs, sog'liq, oilaga kerakli narsa.": ["Лучше потратить на: запас на 3 месяца, книги или курсы, здоровье, нужное для семьи.", "Better uses: a 3-month emergency fund, books or courses, health, family needs."], "Bexuda narsani olishdan oldin bir kun kuting.": ["Перед лишней покупкой подождите день.", "Wait a day before a non-essential purchase."], "Yig'ish: ": ["Отложить: ", "Save:"], "Maqsad: ": ["Цель: ", "Goal:"], "✅ yig'ildi": ["✅ собрано", "✅ done"], "Yig'ildi: ": ["Собрано: ", "Saved:"], " · Qoldi: ": [" · Осталось: ", " · Left:"], "Muddat keldi, ": ["Срок наступил, не хватает ", "Due now, short by"], " yetmayapti.": [".", "."], "Har oy ": ["Каждый месяц ", "Every month"], " oy qoldi": [" мес. осталось", " months left"], "⚠️ Bu oy yana ": ["⚠️ В этом месяце отложите ещё ", "⚠️ This month save another"], " yig'ing": [".", "."], "✅ Bu oylik ulush yig'ildi": ["✅ Взнос за месяц собран", "✅ This month's share is saved"], "🔔 Har oy telefonda eslatsin": ["🔔 Напоминать каждый месяц", "🔔 Remind me monthly"], "Yig'dim": ["Отложил", "I saved"], "Oxirgisini bekor qilish": ["Отменить последнее", "Undo last"], "Summani yozing.": ["Напишите сумму.", "Enter the amount."], " yig'ildi.": [" отложено.", " saved."], "Hali reja yo'q.": ["Целей пока нет.", "No goals yet."], "⚠️ Rejangiz uchun bu oy ": ["⚠️ Для ваших целей в этом месяце отложите ", "⚠️ For your goals save this month"], " yig'ish kerak: ": [": ", ":"], "Xabarda summa va sanani topolmadim. «Chiqim: …» yoki «Kirim: …» qatori bo'lsin.": ["Не нашёл сумму и дату. Нужна строка «Chiqim: …» или «Kirim: …».", "No amount and date found. A “Chiqim: …” or “Kirim: …” line is needed."], " ta amaliyot qo'shildi.": [" операций добавлено.", " transactions added."], " tasi avval qo'shilgan.": [" уже были добавлены.", " were already added."], "» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi.": ["»: такой карты нет. Добавьте с этим названием, и следующие попадут на неё.", "»: no such card. Add it with this name and later ones will go there."], "Kirim: +": ["Доход: +", "Income: +"], " · Qoldiq: ": [" · Остаток: ", " · Balance:"], " · Naqd: ": [" · Наличные: ", " · Cash:"], " · Karta: ": [" · Карта: ", " · Card:"], " · Qarzga: ": [" · В долг: ", " · On credit:"], "Bu davrda xarajat yo'q.": ["За период расходов нет.", "No expenses in this period."], "Prognoz uchun shu oyda xarajat kiriting.": ["Для прогноза добавьте расходы за месяц.", "Add expenses this month to see a forecast."], "muddati ": ["просрочено на ", "overdue by"], "To'landi": ["Оплачено", "Paid"], "🔔 Telefonda eslatsin (5, 3, 1 kun oldin)": ["🔔 Напомнить (за 5, 3 и 1 день)", "🔔 Remind me (5, 3, 1 days before)"], "Faol eslatma yo'q.": ["Активных напоминаний нет.", "No active reminders."], "Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching.": ["В этом браузере голос не работает. На Android откройте в Chrome.", "Voice does not work in this browser. On Android use Chrome."], "Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.": ["Нет доступа к микрофону. Включите в настройках браузера.", "Microphone is blocked. Allow it in browser settings."], "Ovoz uchun internet kerak.": ["Для голоса нужен интернет.", "Voice needs internet."], "Ovoz eshitilmadi, qayta urinib ko'ring.": ["Не расслышал, попробуйте ещё раз.", "Did not hear you, try again."], "Tinglayapman…": ["Слушаю…", "Listening…"], "Eshitdim: «": ["Услышал: «", "Heard: “"], "». Tekshirib, «Qo'sh»ni bosing.": ["». Проверьте и нажмите «Добавить».", "”. Check it and tap “Add”."], "Summani ajratolmadim, uni qo'lda yozing.": ["Не распознал сумму, введите вручную.", "Could not read the amount, type it."], "». Men ": ["». Не понял ", "”. I did not catch"], "summani": ["сумму", "the amount"], "sanani": ["дату", "the date"], " va ": [" и ", " and"], " tushunmadim, qo'lda kiriting.": [", введите вручную.", ", type it in."], "Summani yozing. Masalan: 50000": ["Напишите сумму. Например: 50000", "Enter an amount, e.g. 50000"], "Qo'shildi: ": ["Добавлено: ", "Added:"], "Summa va sanani kiriting.": ["Введите сумму и дату.", "Enter the amount and date."], "Eslatma qo'shildi.": ["Напоминание добавлено.", "Reminder added."], "Saqlangan yozuvlarni o'qib bo'lmadi. Brauzer sozlamalarini tekshiring.": ["Не удалось прочитать записи. Проверьте настройки браузера.", "Could not read saved entries. Check browser settings."], "Bugun": ["Сегодня", "Today"], "Hafta": ["Неделя", "Week"], "Oy": ["Месяц", "Month"], "Hammasi": ["Всё", "All"], "Maqsad va summani yozing.": ["Напишите цель и сумму.", "Enter the goal and amount."], "Kelgusi oylardan birini tanlang.": ["Выберите будущий месяц.", "Choose a future month."], "Kun 1 dan 28 gacha bo'lsin.": ["День от 1 до 28.", "Day must be 1–28."], "Reja tuzildi.": ["Цель создана.", "Goal created."], "Karta nomi va qoldiqni yozing.": ["Напишите название и остаток.", "Enter the card name and balance."], "Karta raqamini yozmang, faqat nom yozing.": ["Не пишите номер карты, только название.", "Do not enter the card number, only a name."], "Karta qo'shildi.": ["Карта добавлена.", "Card added."], "Kiritish": ["Ввод", "Add"], "Hisobot": ["Отчёт", "Report"], "Eslatma": ["Напомин.", "Remind"], "Qarz": ["Долги", "Loans"], "Shartnoma": ["Договор", "Deals"], "Reja": ["Цели", "Goals"], "Profil": ["Профиль", "Profile"], "👤 Shaxsiy ma'lumotlar": ["👤 Личные данные", "👤 Personal details"], "Familiya, ism, sharif": ["Фамилия, имя, отчество", "Full name"], "Telefon": ["Телефон", "Phone"], "Tug'ilgan sana": ["Дата рождения", "Date of birth"], "Pasport seriyasi va raqami": ["Серия и номер паспорта", "Passport series and number"], "JSHSHIR (PINFL)": ["ПИНФЛ", "Personal ID (PINFL)"], "Kim tomonidan berilgan": ["Кем выдан", "Issued by"], "Berilgan sana": ["Дата выдачи", "Issue date"], "Amal qilish muddati": ["Действителен до", "Expiry date"], "Manzil": ["Адрес", "Address"], "Ma'lumot faqat shu telefonda saqlanadi, hech qayerga yuborilmaydi. U shifrlanmagan.": ["Данные хранятся только на этом телефоне и никуда не отправляются. Они не зашифрованы.", "Data stays on this phone only and is sent nowhere. It is not encrypted."], "Ko'rsatish": ["Показать", "Show"], "Yashirish": ["Скрыть", "Hide"], "Ma'lumotni o'chirish": ["Удалить данные", "Delete details"], "JSHSHIR 14 ta raqam bo'ladi.": ["ПИНФЛ состоит из 14 цифр.", "PINFL has 14 digits."], "🌐 Til": ["🌐 Язык", "🌐 Language"], "Yanvar": ["Январь", "January"], "Fevral": ["Февраль", "February"], "Mart": ["Март", "March"], "Aprel": ["Апрель", "April"], "May": ["Май", "May"], "Iyun": ["Июнь", "June"], "Iyul": ["Июль", "July"], "Avgust": ["Август", "August"], "Sentabr": ["Сентябрь", "September"], "Oktabr": ["Октябрь", "October"], "Noyabr": ["Ноябрь", "November"], "Dekabr": ["Декабрь", "December"], "ovqat": ["еда", "food"], "transport": ["транспорт", "transport"], "kommunal": ["коммуналка", "utilities"], "sog'liq": ["здоровье", "health"], "kiyim-kechak": ["одежда", "clothes"], "ta'lim": ["учёба", "education"], "aloqa": ["связь", "phone"], "ko'ngilochar": ["развлечения", "fun"], "qarz": ["долг", "debt"], "uy-ro'zg'or": ["дом", "household"], "boshqa": ["другое", "other"], "shartnoma": ["договор", "contract"], "qarz qaytarildi": ["долг возвращён", "debt repaid"]};
+const L=k=>LANG==="uz"||!Object.hasOwn(D,k)?k:D[k][LANG==="ru"?0:1];
+document.documentElement.lang=LANG;
+// Sahifadagi tayyor matnlar bir marta tarjima qilinadi (skriptlar ishga tushishidan oldin)
+if(LANG!=="uz"){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){const k=n.nodeValue.trim();if(k&&Object.hasOwn(D,k))n.nodeValue=n.nodeValue.replace(k,L(k))}
+  for(const e of document.querySelectorAll("[placeholder],[aria-label]"))for(const a of["placeholder","aria-label"])if(e.hasAttribute(a))e.setAttribute(a,L(e.getAttribute(a)))
+}
+// Til almashtirilganda sahifa qayta yuklanadi; ochiq turgan ilova qayta parol so'ramaydi
+function langButtons(box){
+  for(const [k,name] of Object.entries(LANGS)){const b=document.createElement("button");b.type="button";b.textContent=name;b.setAttribute("aria-pressed",k===LANG);
+    b.onclick=()=>{localStorage.setItem("xarajat-lang",k);if(!document.body.classList.contains("locked"))sessionStorage.setItem("xarajat-open","1");location.reload()};box.append(b)}
+}
+</script>
+<script>
+const CATS={ovqat:["🍲","еда обед ужин продукты кафе food lunch dinner grocery ovqat non sut gosht go'sht sabzavot meva oshxona kafe restoran tushlik nonushta kechki bozor do'kon dokon market supermarket minimarket choy kofe osh somsa fastfud"],
+transport:["🚕","такси автобус бензин метро taxi bus fuel taksi avtobus benzin yoqilg'i yoqilgi metro transport yo'lkira yolkira mashina moshina parkovka yandex"],
+kommunal:["💡","свет газ вода аренда интернет rent water electricity svet elektr gaz suv kommunal ijara uy-joy uyjoy internet wifi domofon"],
+"sog'liq":["💊","лекарств аптек врач pharmacy doctor medicine dori shifokor klinika analiz vrach dorixona stomatolog massaj vitamin"],
 "kiyim-kechak":["👕","kiyim poyabzal shim ko'ylak koylak kurtka krossovka"],
 "ta'lim":["📚","kurs maktab universitet kitob ta'lim talim repetitor"],
 aloqa:["📱","mobil telefon balans aloqa paket"],
@@ -186,7 +234,7 @@ qarz:["💳","qarz kredit nasiya shtraf"],
 const COLORS=["#2f7ed8","#f28c28","#2ca25f","#d7443e","#8e6cc0","#8c6d4f","#e377c2","#7f7f7f","#bcbd22","#17becf"];
 const $=id=>document.getElementById(id);
 const norm=s=>s.replace(/[\u2018\u2019\u02bb\u02bc`\u00b4]/g,"'");
-const fmt=n=>Math.round(n).toLocaleString("en-US")+" so'm";
+const fmt=n=>Math.round(n).toLocaleString("en-US")+L(" so'm");
 const icon=c=>(CATS[c]||["🔹"])[0];
 const pad=n=>String(n).padStart(2,"0");
 // Sanalar Toshkent vaqtida "YYYY-MM-DDTHH:MM:SS" ko'rinishida saqlanadi
@@ -199,9 +247,9 @@ function parseAmount(t){
   if(!m)return null;
   let a=/^\d+[.,]\d{1,2}$/.test(m[1])?parseFloat(m[1].replace(",",".")):+m[1].replace(/\D/g,"");
   let rest=t.slice(m[0].length);
-  const s=rest.match(/^\s*(ming|mln|million|k)(?![a-z'])[.,]*/i);
-  if(s){a*={ming:1e3,k:1e3,mln:1e6,million:1e6}[s[1].toLowerCase()];rest=rest.slice(s[0].length)}
-  rest=rest.replace(/^[\s.,]*(?:(?:so'm|som|sum)(?![a-z']))?[\s.,]*/i,"").trim();
+  const s=rest.match(/^\s*(ming|mln|million|k|thousand|тысяч[аи]?|тыс|миллион(?:а|ов)?|млн)(?![a-z'а-я])[.,]*/i);
+  if(s){a*=/^(ming|k|th|ты)/i.test(s[1])?1e3:1e6;rest=rest.slice(s[0].length)}
+  rest=rest.replace(/^[\s.,]*(?:(?:so'm|som|sum|uzs|сум(?:ов)?)(?![a-z'а-я]))?[\s.,]*/i,"").trim();
   return a>0?{a,rest}:null;
 }
 function classify(t){
@@ -218,52 +266,52 @@ const since=()=>{const d=nowT().slice(0,10);if(period==="bugun")return d;if(peri
   const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)};
 const byDate=(a,b)=>b.at.localeCompare(a.at);
 
-async function save(p,msg){try{await p;return true}catch(e){msg.textContent="Saqlanmadi: telefon xotirasini tekshirib, qayta urinib ko'ring.";msg.className="bad";return false}}
+async function save(p,msg){try{await p;return true}catch(e){msg.textContent=L("Saqlanmadi: telefon xotirasini tekshirib, qayta urinib ko'ring.");msg.className="bad";return false}}
 
 function entryList(box,list){
   box.replaceChildren();
-  if(!list.length){box.append(el("div","Hali yozuv yo'q.","mut"));return}
+  if(!list.length){box.append(el("div",L("Hali yozuv yo'q."),"mut"));return}
   for(const x of list){
     const b=el("button",null,"item");b.type="button";
     const left=el("div");const inc=x.kind==="income";
-    left.append(el("div",(inc?"💰 ":x.kind==="repay"?"🤝 ":icon(x.category)+" ")+x.category),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.pay?" · "+payText(x):"")+(x.note?" · "+x.note:""),"mut"));
+    left.append(el("div",(inc?"💰 ":x.kind==="repay"?"🤝 ":icon(x.category)+" ")+L(x.category)),el("div",x.at.slice(8,10)+"."+x.at.slice(5,7)+" "+x.at.slice(11,16)+(x.pay?" · "+payText(x):"")+(x.note?" · "+x.note:""),"mut"));
     b.append(left,el("b",(inc?"+":"")+fmt(x.amount),inc?"good":""));
     b.onclick=()=>{openId=openId===x.id?null:x.id;render()};
     box.append(b);
     if(openId===x.id){
       const ed=el("div",null,"edit");
-      if(x.kind==="expense"){const s=el("select");s.setAttribute("aria-label","Kategoriya");
+      if(x.kind==="expense"){const s=el("select");s.setAttribute("aria-label",L("Kategoriya"));
         const names=[...new Set([...Object.keys(CATS),x.category,"boshqa"])];
-        for(const n of names)s.append(new Option(icon(n)+" "+n,n,false,n===x.category));
+        for(const n of names)s.append(new Option(icon(n)+" "+L(n),n,false,n===x.category));
         s.onchange=()=>save(col.doc(x.id).update({category:s.value}),$("msg"));ed.append(s)}
-      const del=el("button","O'chirish","bad");del.type="button";
-      del.onclick=()=>{if(del.dataset.sure){save(col.doc(x.id).delete(),$("msg"));openId=null}else{del.dataset.sure=1;del.textContent="Rostdan o'chirilsinmi?"}};
+      const del=el("button",L("O'chirish"),"bad");del.type="button";
+      del.onclick=()=>{if(del.dataset.sure){save(col.doc(x.id).delete(),$("msg"));openId=null}else{del.dataset.sure=1;del.textContent=L("Rostdan o'chirilsinmi?")}};
       ed.append(del);box.append(ed);
     }
   }
 }
 
 let paying=null,borrowing=false;
-const payLabel={naqd:"💵 naqd",karta:"💳 karta",qarz:"🤝 qarz olib"};
+const payLabel={naqd:L("💵 naqd"),karta:L("💳 karta"),qarz:L("🤝 qarz olib")};
 // Eslatma to'langanda yozuv qo'shiladi. Olingan qarzni qaytarish "repay": xarajat ikkinchi marta sanalmaydi
 async function payReminder(x,way,from,due){
   const note=x.note||"eslatma",m=$("rmsg");m.className="mut";
   const data=x.debt?{kind:"repay",category:"qarz qaytarildi"}:{kind:"expense",category:x.note?classify(x.note):"qarz"};
   paying=null;
   if(!await save(col.add({...data,amount:x.amount,note:from?note+" (qarz: "+from+")":note,...split(way),at:nowT()}),m))return;
-  if(from&&!await save(col.add({kind:"reminder",debt:true,amount:x.amount,due,note:"Qarzni qaytarish: "+from,paid:false,at:nowT()}),m))return;
-  if(await save(col.doc(x.id).update({paid:true}),m))m.textContent=from?"To'landi. Qarzni qaytarish eslatmasi qo'shildi.":"To'landi deb yozildi.";
+  if(from&&!await save(col.add({kind:"reminder",debt:true,amount:x.amount,due,note:L("Qarzni qaytarish: ")+from,paid:false,at:nowT()}),m))return;
+  if(await save(col.doc(x.id).update({paid:true}),m))m.textContent=from?L("To'landi. Qarzni qaytarish eslatmasi qo'shildi."):L("To'landi deb yozildi.");
 }
 function payPanel(x){
   const box=el("div",null,"edit");
-  box.append(el("div","Nimadan to'landi?","mut"));box.firstChild.style.width="100%";
-  for(const [way,label] of [...ways(),...(x.debt?[]:[["qarz","🤝 Qarz olib"]])]){
+  box.append(el("div",L("Nimadan to'landi?"),"mut"));box.firstChild.style.width="100%";
+  for(const [way,label] of [...ways(),...(x.debt?[]:[["qarz",L("🤝 Qarz olib")]])]){
     const b=el("button",label);b.type="button";
     b.onclick=()=>{if(way==="qarz"){borrowing=true;render()}else payReminder(x,way)};box.append(b)}
   if(borrowing&&!x.debt){
-    const who=el("input"),when=el("input"),ok=el("button","Saqlash","pri");
-    who.placeholder="Kimdan qarz oldingiz?";who.style.flex="1 1 100%";when.type="date";when.setAttribute("aria-label","Qaytarish sanasi");when.style.flex="1";ok.type="button";
-    ok.onclick=()=>{if(!who.value.trim()||!when.value){$("rmsg").textContent="Kimdan va qaytarish sanasini yozing.";$("rmsg").className="bad";return}
+    const who=el("input"),when=el("input"),ok=el("button",L("Saqlash"),"pri");
+    who.placeholder=L("Kimdan qarz oldingiz?");who.style.flex="1 1 100%";when.type="date";when.setAttribute("aria-label",L("Qaytarish sanasi"));when.style.flex="1";ok.type="button";
+    ok.onclick=()=>{if(!who.value.trim()||!when.value){$("rmsg").textContent=L("Kimdan va qaytarish sanasini yozing.");$("rmsg").className="bad";return}
       payReminder(x,"qarz",who.value.trim(),when.value)};
     box.append(who,when,ok)}
   return box;
@@ -275,8 +323,8 @@ function calendarLink(x,today){
   const count=[5,3,1].filter(o=>dayN(x.due)-o>=dayN(today)).length;
   if(!count)return null;
   const first=new Date((dayN(x.due)-(2*count-1))*864e5).toISOString().slice(0,10).replace(/-/g,"");
-  const q=new URLSearchParams({action:"TEMPLATE",text:(x.title||"To'lov")+": "+fmt(x.amount)+(x.note?" · "+x.note:""),
-    details:"Muddat: "+x.due.split("-").reverse().join("."),dates:first+"T090000/"+first+"T091500",ctz:"Asia/Tashkent",
+  const q=new URLSearchParams({action:"TEMPLATE",text:(x.title||L("To'lov"))+": "+fmt(x.amount)+(x.note?" · "+x.note:""),
+    details:L("Muddat: ")+x.due.split("-").reverse().join("."),dates:first+"T090000/"+first+"T091500",ctz:"Asia/Tashkent",
     recur:"RRULE:FREQ=DAILY;INTERVAL=2;COUNT="+count});
   return "https://calendar.google.com/calendar/render?"+q;
 }
@@ -284,7 +332,7 @@ function calendarLink(x,today){
 // Qarz (lent) va shartnoma (deal): bir xil tuzilma, payments — qaytgan yoki to'langan qismlar
 const got=x=>(x.payments||[]).reduce((s,y)=>s+y.amount,0);
 const dmy=d=>d.split("-").reverse().join(".");
-const NAV={home:"➕\nKiritish",report:"📊\nHisobot",remind:"⏰\nEslatma",lent:"🤝\nQarz",deal:"📄\nShartnoma",goal:"🎯\nReja"};
+const NAV=Object.fromEntries([["home","➕",L("Kiritish")],["report","📊",L("Hisobot")],["remind","⏰",L("Eslatma")],["lent","🤝",L("Qarz")],["deal","📄",L("Shartnoma")],["goal","🎯",L("Reja")],["profile","👤",L("Profil")]].map(([k,i,n])=>[k,i+"\n"+L(n)]));
 const badge=(t,n)=>{$("nav").querySelector("[data-t="+t+"]").textContent=NAV[t]+(n?" 🔴"+n:"")};
 let taking=null;
 
@@ -293,31 +341,31 @@ async function receive(x,sum,way,m){
   // Shartnoma puli daromad hisoblanadi; qaytgan qarz o'z pulingiz, shuning uchun daromadga qo'shilmaydi
   if(!await save(col.doc(x.id).update({payments:[...(x.payments||[]),{amount:sum,...split(way),at:nowT()}]}),m))return;
   if(x.kind==="deal"&&!await save(col.add({kind:"income",amount:sum,category:"shartnoma",note:x.who,...split(way),at:nowT()}),m))return;
-  m.textContent=x.who+": "+fmt(sum)+" qabul qilindi.";
+  m.textContent=x.who+": "+fmt(sum)+L(" qabul qilindi.");
 }
 
 function bookCard(x,today){
   const have=got(x),left=Math.max(0,x.amount-have),deal=x.kind==="deal",m=$(deal?"dmsg":"lmsg");
   const card=el("div",null,"card"),head=el("div",null,"head");
-  head.append(el("span",x.who),el("span",left?fmt(left):"✅ yopildi",left?"":"good"));
+  head.append(el("span",x.who),el("span",left?fmt(left):L("✅ yopildi"),left?"":"good"));
   const bar=el("div",null,"bar"),fill=el("i");fill.style.width=Math.min(100,have/x.amount*100)+"%";bar.append(fill);
-  card.append(head,bar,el("div",(deal?"Kelishilgan: ":"Berilgan: ")+fmt(x.amount)+" · "+(deal?"Bergani: ":"Qaytargani: ")+fmt(have),"mut"));
+  card.append(head,bar,el("div",(deal?L("Kelishilgan: "):L("Berilgan: "))+fmt(x.amount)+" · "+(deal?L("Bergani: "):L("Qaytargani: "))+fmt(have),"mut"));
   if(x.note)card.append(el("div",x.note,"mut"));
   if(x.due&&left){const n=dayN(x.due)-dayN(today);
-    card.append(el("div","So'rash: "+dmy(x.due)+" · "+(n<0?-n+" kun o'tdi":n===0?"bugun":n+" kun qoldi"),n<=0?"bad":n<=5?"warn":"mut"));
-    const link=calendarLink({amount:left,due:x.due,note:x.who,title:deal?"Shartnoma pulini so'rash":"Qarzni so'rash"},today);
-    if(link){const a=el("a","🔔 Telefonda eslatsin","cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
+    card.append(el("div",L("So'rash: ")+dmy(x.due)+" · "+(n<0?-n+L(" kun o'tdi"):n===0?L("Bugun").toLowerCase():n+L(" kun qoldi")),n<=0?"bad":n<=5?"warn":"mut"));
+    const link=calendarLink({amount:left,due:x.due,note:x.who,title:deal?L("Shartnoma pulini so'rash"):L("Qarzni so'rash")},today);
+    if(link){const a=el("a",L("🔔 Telefonda eslatsin"),"cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
   for(const y of x.payments||[])card.append(el("div","• "+dmy(y.at.slice(0,10))+" — "+fmt(y.amount)+(y.pay?" · "+payText(y):""),"mut"));
   const acts=el("div",null,"acts");
-  if(!deal&&x.pay)card.append(el("div","Berilgan joyi: "+payText(x),"mut"));
-  if(left){const b=el("button",deal?"Pul berdi":"Qaytardi","pri");b.type="button";b.onclick=()=>{taking=taking===x.id?null:x.id;render()};acts.append(b)}
-  const del=el("button","O'chirish","bad");del.type="button";
-  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent="Rostdanmi?"}};
+  if(!deal&&x.pay)card.append(el("div",L("Berilgan joyi: ")+payText(x),"mut"));
+  if(left){const b=el("button",deal?L("Pul berdi"):L("Qaytardi"),"pri");b.type="button";b.onclick=()=>{taking=taking===x.id?null:x.id;render()};acts.append(b)}
+  const del=el("button",L("O'chirish"),"bad");del.type="button";
+  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent=L("Rostdanmi?")}};
   acts.append(del);card.append(acts);
-  if(taking===x.id&&left){const box=el("div",null,"acts"),inp=el("input");box.style.flexWrap="wrap";inp.inputMode="decimal";inp.value=left;inp.setAttribute("aria-label","Summa");inp.style.width="100%";
+  if(taking===x.id&&left){const box=el("div",null,"acts"),inp=el("input");box.style.flexWrap="wrap";inp.inputMode="decimal";inp.value=left;inp.setAttribute("aria-label",L("Summa"));inp.style.width="100%";
     card.append(inp);inp.style.marginTop="10px";
     for(const [way,label] of ways()){const b=el("button",label);b.type="button";
-      b.onclick=()=>{const p=parseAmount(inp.value);if(!p||p.a>left){m.textContent="Summa 1 dan "+fmt(left)+" gacha bo'lsin.";m.className="bad";return}receive(x,p.a,way,m)};box.append(b)}
+      b.onclick=()=>{const p=parseAmount(inp.value);if(!p||p.a>left){m.textContent=L("Summa 1 dan ")+fmt(left)+L(" gacha bo'lsin.");m.className="bad";return}receive(x,p.a,way,m)};box.append(b)}
     card.append(box)}
   return card;
 }
@@ -327,7 +375,7 @@ function renderBooks(entries,today){
   const sum=(list,f)=>list.reduce((s,x)=>s+f(x),0);
   const inc=sum(month.filter(x=>x.kind==="income"),x=>x.amount),out=sum(month.filter(x=>x.kind==="expense"),x=>x.amount);
   $("hbal").textContent=fmt(inc-out);$("hin").textContent=fmt(inc);$("hout").textContent=fmt(out);
-  for(const [kind,listId,sumId,head,empty] of [["lent","llist","lsum","hlent","Hali qarz yozilmagan."],["deal","dlist","dsum","hdeal","Hali shartnoma yo'q."]]){
+  for(const [kind,listId,sumId,head,empty] of [["lent","llist","lsum","hlent",L("Hali qarz yozilmagan.")],["deal","dlist","dsum","hdeal",L("Hali shartnoma yo'q.")]]){
     const all=items.filter(x=>x.kind===kind),left=x=>Math.max(0,x.amount-got(x));
     // ochiqlari tepada, so'rash sanasi yaqinlari birinchi
     all.sort((a,b)=>(!left(a))-(!left(b))||(a.due||"9").localeCompare(b.due||"9"));
@@ -337,27 +385,27 @@ function renderBooks(entries,today){
     badge(kind,all.filter(x=>left(x)&&x.due&&dayN(x.due)<=dayN(today)).length);
   }
   const deals=items.filter(x=>x.kind==="deal");
-  $("dtotal").textContent="Jami kelishilgan: "+fmt(sum(deals,x=>x.amount))+" · Bergani: "+fmt(sum(deals,got));
+  $("dtotal").textContent=L("Jami kelishilgan: ")+fmt(sum(deals,x=>x.amount))+L(" · Bergani: ")+fmt(sum(deals,got));
 }
 
 async function addBook(kind,prefix,e){
   e.preventDefault();const $v=id=>$(prefix+id).value.trim(),m=$(prefix+"msg");m.className="mut";
   const p=parseAmount($v("amount")),who=$v("who"),due=$(prefix+"due").value;
   const bad=t=>{m.textContent=t;m.className="bad"};
-  if(!who||!p)return bad("Ism va summani yozing.");
-  if(kind==="lent"&&!due)return bad("Qachon so'rashingizni tanlang.");
+  if(!who||!p)return bad(L("Ism va summani yozing."));
+  if(kind==="lent"&&!due)return bad(L("Qachon so'rashingizni tanlang."));
   const first=kind==="deal"&&$v("first")?parseAmount($v("first")):null;
-  if(first&&first.a>p.a)return bad("Bergani kelishilgan summadan ko'p bo'lmasin.");
+  if(first&&first.a>p.a)return bad(L("Bergani kelishilgan summadan ko'p bo'lmasin."));
   const way=split($(prefix+"way").value);
   const data={kind,who,amount:p.a,due,note:$v("note"),payments:first?[{amount:first.a,...way,at:nowT()}]:[],...(kind==="lent"?way:{}),at:nowT()};
   if(!await save(col.add(data),m))return;
   if(first&&!await save(col.add({kind:"income",amount:first.a,category:"shartnoma",note:who,...way,at:nowT()}),m))return;
-  $(prefix+"add").reset();m.textContent="Saqlandi.";
+  $(prefix+"add").reset();m.textContent=L("Saqlandi.");
 }
 
 // Kartalar: faqat nom va boshlang'ich qoldiq saqlanadi; qoldiq yozuvlardan hisoblanadi
 const cards=()=>items.filter(x=>x.kind==="card");
-const ways=()=>[["naqd","💵 Naqd"],...(cards().length?cards().map(c=>["karta:"+c.id,"💳 "+c.name]):[["karta","💳 Karta"]])];
+const ways=()=>[["naqd",L("💵 Naqd")],...(cards().length?cards().map(c=>["karta:"+c.id,"💳 "+c.name]):[["karta",L("💳 Karta")]])];
 const split=way=>{const [pay,card]=way.split(":");return card?{pay,card}:{pay}};
 const payText=x=>{const c=x.card&&cards().find(c=>c.id===x.card);return c?"💳 "+c.name:payLabel[x.pay]};
 // Kartadagi harakatlar. Shartnoma to'lovi daromad yozuvida hisoblangani uchun bu yerda takrorlanmaydi
@@ -378,15 +426,15 @@ function renderCards(){
   for(const c of list){const bal=c.start+moved(c.id);all+=bal;
     const b=el("button",null,"item");b.type="button";b.append(el("span","💳 "+c.name),el("b",fmt(bal),bal<0?"bad":""));
     b.onclick=()=>{fixing=fixing===c.id?null:c.id;render()};$("clist").append(b);
-    if(fixing===c.id){const box=el("div",null,"edit"),inp=el("input"),ok=el("button","Qoldiqni to'g'rilash","pri"),del=el("button","O'chirish","bad");
-      inp.inputMode="decimal";inp.placeholder="Haqiqiy qoldiq";inp.style.flex="1 1 100%";ok.type=del.type="button";
+    if(fixing===c.id){const box=el("div",null,"edit"),inp=el("input"),ok=el("button",L("Qoldiqni to'g'rilash"),"pri"),del=el("button",L("O'chirish"),"bad");
+      inp.inputMode="decimal";inp.placeholder=L("Haqiqiy qoldiq");inp.style.flex="1 1 100%";ok.type=del.type="button";
       ok.onclick=()=>{const t=inp.value.trim(),p=parseAmount(t),v=t==="0"?0:p&&p.a;
-        if(v==null||v===false){$("cmsg").textContent="Qoldiqni raqam bilan yozing.";return}
+        if(v==null||v===false){$("cmsg").textContent=L("Qoldiqni raqam bilan yozing.");return}
         fixing=null;save(col.doc(c.id).update({start:v-moved(c.id)}),$("cmsg"))};
-      del.onclick=()=>{if(del.dataset.sure){fixing=null;save(col.doc(c.id).delete(),$("cmsg"))}else{del.dataset.sure=1;del.textContent="Rostdanmi?"}};
+      del.onclick=()=>{if(del.dataset.sure){fixing=null;save(col.doc(c.id).delete(),$("cmsg"))}else{del.dataset.sure=1;del.textContent=L("Rostdanmi?")}};
       box.append(inp,ok,del);$("clist").append(box)}}
   $("csum").textContent=list.length?fmt(all):"";
-  if(!list.length)$("clist").append(el("div","Hali karta qo'shilmagan.","mut"));
+  if(!list.length)$("clist").append(el("div",L("Hali karta qo'shilmagan."),"mut"));
   fill($("card"),list.map(c=>[c.id,"💳 "+c.name]));
   $("cardrow").hidden=!(pay==="karta"&&list.length);
   fill($("lway"),ways());fill($("dway"),ways());
@@ -402,13 +450,13 @@ function payRow(x){
   left.append(el("div",dmy(x.at.slice(0,10))+" · "+x.at.slice(11,16)),el("div",[x.pay&&payText(x),x.note].filter(Boolean).join(" · "),"mut"));
   if(x.comment)left.append(el("div","✏️ "+x.comment,"mut"));
   top.append(left,el("b",fmt(x.amount)));
-  const acts=el("div",null,"acts"),w=el("button",isWaste(x)?"🗑 Bexuda ✓":"🗑 Bexuda",isWaste(x)?"warn":""),n=el("button",x.comment?"✏️ Izohni o'zgartirish":"✏️ Izoh yozish");
+  const acts=el("div",null,"acts"),w=el("button",isWaste(x)?L("🗑 Bexuda ✓"):L("🗑 Bexuda"),isWaste(x)?"warn":""),n=el("button",x.comment?L("✏️ Izohni o'zgartirish"):L("✏️ Izoh yozish"));
   w.type=n.type="button";w.setAttribute("aria-pressed",isWaste(x));
   w.onclick=()=>save(col.doc(x.id).update({waste:!isWaste(x)}),$("msg"));
   n.onclick=()=>{noting=noting===x.id?null:x.id;render()};
   acts.append(w,n);row.append(top,acts);
-  if(noting===x.id){const f=el("form",null,"acts"),inp=el("input"),ok=el("button","Saqlash","pri");
-    inp.value=x.comment||"";inp.placeholder="Masalan: keyingi safar uydan olaman";inp.maxLength=200;inp.style.flex="3";
+  if(noting===x.id){const f=el("form",null,"acts"),inp=el("input"),ok=el("button",L("Saqlash"),"pri");
+    inp.value=x.comment||"";inp.placeholder=L("Masalan: keyingi safar uydan olaman");inp.maxLength=200;inp.style.flex="3";
     f.onsubmit=e=>{e.preventDefault();noting=null;save(col.doc(x.id).update({comment:inp.value.trim()}),$("msg"))};
     f.append(inp,ok);row.append(f)}
   return row;
@@ -417,28 +465,28 @@ function payRow(x){
 function renderAdvice(entries,cur,today){
   const box=$("advice"),sum=l=>l.reduce((s,x)=>s+x.amount,0);
   const ex=cur.filter(x=>x.kind==="expense"),bad=ex.filter(isWaste),total=sum(ex),waste=sum(bad);
-  box.replaceChildren(el("div","💡 Maslahat","head"));
-  if(!ex.length){box.append(el("div","Maslahat uchun xarajat kiriting.","mut"));return}
+  box.replaceChildren(el("div",L("💡 Maslahat"),"head"));
+  if(!ex.length){box.append(el("div",L("Maslahat uchun xarajat kiriting."),"mut"));return}
   if(bad.length){
-    box.append(el("p","Bexuda ketgani: "+fmt(waste)+" ("+Math.round(waste/total*100)+"%)","warn"));
+    box.append(el("p",L("Bexuda ketgani: ")+fmt(waste)+" ("+Math.round(waste/total*100)+"%)","warn"));
     for(const x of [...bad].sort((a,b)=>b.amount-a.amount).slice(0,5)){const r=el("div",null,"item"),l=el("div");
-      l.append(el("div",x.note||x.category),el("div",dmy(x.at.slice(0,10))+(x.comment?" · ✏️ "+x.comment:""),"mut"));
+      l.append(el("div",x.note||L(x.category)),el("div",dmy(x.at.slice(0,10))+(x.comment?" · ✏️ "+x.comment:""),"mut"));
       r.append(l,el("b",fmt(x.amount)));box.append(r)}
-  }else box.append(el("p","Bu davrda bexuda deb belgilangan xarajat yo'q. Yuqorida kategoriyani ochib, keraksizini «🗑 Bexuda» deb belgilashingiz mumkin.","mut"));
+  }else box.append(el("p",L("Bu davrda bexuda deb belgilangan xarajat yo'q. Yuqorida kategoriyani ochib, keraksizini «🗑 Bexuda» deb belgilashingiz mumkin."),"mut"));
   const month=entries.filter(x=>x.at>=today.slice(0,8)+"01");
   const mWaste=sum(month.filter(x=>x.kind==="expense"&&isWaste(x))),mIn=sum(month.filter(x=>x.kind==="income")),mOut=sum(month.filter(x=>x.kind==="expense"));
   const tips=[];
-  if(mWaste)tips.push("Shu oydagi bexuda xarajatning yarmini yig'sangiz, oyiga "+fmt(mWaste/2)+", bir yilda taxminan "+fmt(mWaste*6)+" bo'ladi.");
-  if(items.some(x=>x.kind==="reminder"&&x.debt&&!x.paid))tips.push("Qaytarilmagan qarzingiz bor: tejalgan pulni avval shunga ajrating.");
-  if(mIn>mOut)tips.push("Bu oy "+fmt(mIn-mOut)+" ortib turibdi. Kirimning 10% qismini ("+fmt(mIn*.1)+") pul kelgan kuni chetga olib qo'ying.");
-  else if(mIn)tips.push("Bu oy chiqim kirimdan kam emas. Yirik xaridni keyingi oyga suring.");
-  if(mWaste)tips.push("Yaxshiroq sarflash: favqulodda holat uchun zaxira (3 oylik xarajat), kitob yoki kurs, sog'liq, oilaga kerakli narsa.");
-  if(bad.length)tips.push("Bexuda narsani olishdan oldin bir kun kuting.");
+  if(mWaste)tips.push(L("Shu oydagi bexuda xarajatning yarmini yig'sangiz, oyiga ")+fmt(mWaste/2)+L(", bir yilda taxminan ")+fmt(mWaste*6)+L(" bo'ladi."));
+  if(items.some(x=>x.kind==="reminder"&&x.debt&&!x.paid))tips.push(L("Qaytarilmagan qarzingiz bor: tejalgan pulni avval shunga ajrating."));
+  if(mIn>mOut)tips.push(L("Bu oy ")+fmt(mIn-mOut)+L(" ortib turibdi. Kirimning 10% qismini (")+fmt(mIn*.1)+L(") pul kelgan kuni chetga olib qo'ying."));
+  else if(mIn)tips.push(L("Bu oy chiqim kirimdan kam emas. Yirik xaridni keyingi oyga suring."));
+  if(mWaste)tips.push(L("Yaxshiroq sarflash: favqulodda holat uchun zaxira (3 oylik xarajat), kitob yoki kurs, sog'liq, oilaga kerakli narsa."));
+  if(bad.length)tips.push(L("Bexuda narsani olishdan oldin bir kun kuting."));
   for(const t of tips)box.append(el("p","• "+t));
 }
 
 // Reja (goal): yig'ilgan pul kartada/qo'lda qoladi, shuning uchun xarajat yoki qoldiqqa ta'sir qilmaydi
-const MON=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
+const MON=[L("Yanvar"),L("Fevral"),L("Mart"),L("Aprel"),L("May"),L("Iyun"),L("Iyul"),L("Avgust"),L("Sentabr"),L("Oktabr"),L("Noyabr"),L("Dekabr")];
 const mIdx=m=>+m.slice(0,4)*12+ +m.slice(5,7)-1;
 function goalPlan(x,today){
   const have=got(x),left=Math.max(0,x.amount-have),now=today.slice(0,7);
@@ -455,31 +503,31 @@ function goalLink(x,quota,today){
   const first=new Date(Date.UTC(y,m,x.day)).toISOString().slice(0,10),count=mIdx(x.month)-mIdx(first);
   if(count<1)return null;
   const d=first.replace(/-/g,"");
-  return "https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:"Yig'ish: "+x.who+" — "+fmt(quota),
-    details:"Maqsad: "+fmt(x.amount),dates:d+"T090000/"+d+"T091500",ctz:"Asia/Tashkent",recur:"RRULE:FREQ=MONTHLY;COUNT="+count});
+  return "https://calendar.google.com/calendar/render?"+new URLSearchParams({action:"TEMPLATE",text:L("Yig'ish: ")+x.who+" — "+fmt(quota),
+    details:L("Maqsad: ")+fmt(x.amount),dates:d+"T090000/"+d+"T091500",ctz:"Asia/Tashkent",recur:"RRULE:FREQ=MONTHLY;COUNT="+count});
 }
 let saving=null;
 function goalCard(x,today){
   const g=goalPlan(x,today),m=$("gmsg"),card=el("div",null,"card"),head=el("div",null,"head");
-  head.append(el("span","🎯 "+x.who),el("span",g.left?fmt(x.amount):"✅ yig'ildi",g.left?"":"good"));
+  head.append(el("span","🎯 "+x.who),el("span",g.left?fmt(x.amount):L("✅ yig'ildi"),g.left?"":"good"));
   const bar=el("div",null,"bar"),f=el("i");f.style.width=Math.min(100,g.have/x.amount*100)+"%";bar.append(f);
-  card.append(head,bar,el("div","Yig'ildi: "+fmt(g.have)+" · Qoldi: "+fmt(g.left),"mut"),el("div","Muddat: "+MON[+x.month.slice(5)-1]+" "+x.month.slice(0,4),"mut"));
+  card.append(head,bar,el("div",L("Yig'ildi: ")+fmt(g.have)+L(" · Qoldi: ")+fmt(g.left),"mut"),el("div",L("Muddat: ")+L(MON[+x.month.slice(5)-1])+" "+x.month.slice(0,4),"mut"));
   if(g.left){
-    card.append(el("div",g.late?"Muddat keldi, "+fmt(g.left)+" yetmayapti.":"Har oy "+fmt(g.quota)+" · "+g.months+" oy qoldi","mut"),
-      el("div",g.due?"⚠️ Bu oy yana "+fmt(g.due)+" yig'ing":"✅ Bu oylik ulush yig'ildi",g.due?"warn":"good"));
+    card.append(el("div",g.late?L("Muddat keldi, ")+fmt(g.left)+L(" yetmayapti."):L("Har oy ")+fmt(g.quota)+" · "+g.months+L(" oy qoldi"),"mut"),
+      el("div",g.due?L("⚠️ Bu oy yana ")+fmt(g.due)+L(" yig'ing"):L("✅ Bu oylik ulush yig'ildi"),g.due?"warn":"good"));
     const link=goalLink(x,g.quota,today);
-    if(link){const a=el("a","🔔 Har oy telefonda eslatsin","cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
+    if(link){const a=el("a",L("🔔 Har oy telefonda eslatsin"),"cal");a.href=link;a.target="_blank";a.rel="noopener";card.append(a)}}
   for(const y of x.payments||[])card.append(el("div","• "+dmy(y.at.slice(0,10))+" — "+fmt(y.amount),"mut"));
   const acts=el("div",null,"acts");
-  if(g.left){const b=el("button","Yig'dim","pri");b.type="button";b.onclick=()=>{saving=saving===x.id?null:x.id;render()};acts.append(b)}
-  if(x.payments?.length){const u=el("button","Oxirgisini bekor qilish");u.type="button";u.onclick=()=>save(col.doc(x.id).update({payments:x.payments.slice(0,-1)}),m);acts.append(u)}
-  const del=el("button","O'chirish","bad");del.type="button";
-  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent="Rostdanmi?"}};
+  if(g.left){const b=el("button",L("Yig'dim"),"pri");b.type="button";b.onclick=()=>{saving=saving===x.id?null:x.id;render()};acts.append(b)}
+  if(x.payments?.length){const u=el("button",L("Oxirgisini bekor qilish"));u.type="button";u.onclick=()=>save(col.doc(x.id).update({payments:x.payments.slice(0,-1)}),m);acts.append(u)}
+  const del=el("button",L("O'chirish"),"bad");del.type="button";
+  del.onclick=()=>{if(del.dataset.sure)save(col.doc(x.id).delete(),m);else{del.dataset.sure=1;del.textContent=L("Rostdanmi?")}};
   acts.append(del);card.append(acts);
-  if(saving===x.id&&g.left){const form=el("form",null,"acts"),inp=el("input"),ok=el("button","Saqlash","pri");
-    inp.inputMode="decimal";inp.value=g.due||Math.min(g.left,g.quota);inp.setAttribute("aria-label","Summa");inp.style.flex="2";
-    form.onsubmit=async e=>{e.preventDefault();const p=parseAmount(inp.value);if(!p){m.textContent="Summani yozing.";return}
-      saving=null;if(await save(col.doc(x.id).update({payments:[...(x.payments||[]),{amount:p.a,at:nowT()}]}),m))m.textContent=x.who+": "+fmt(p.a)+" yig'ildi."};
+  if(saving===x.id&&g.left){const form=el("form",null,"acts"),inp=el("input"),ok=el("button",L("Saqlash"),"pri");
+    inp.inputMode="decimal";inp.value=g.due||Math.min(g.left,g.quota);inp.setAttribute("aria-label",L("Summa"));inp.style.flex="2";
+    form.onsubmit=async e=>{e.preventDefault();const p=parseAmount(inp.value);if(!p){m.textContent=L("Summani yozing.");return}
+      saving=null;if(await save(col.doc(x.id).update({payments:[...(x.payments||[]),{amount:p.a,at:nowT()}]}),m))m.textContent=x.who+": "+fmt(p.a)+L(" yig'ildi.")};
     form.append(inp,ok);card.append(form)}
   return card;
 }
@@ -489,9 +537,9 @@ function renderGoals(today){
   const total=fmt(open.reduce((s,[,g])=>s+g.due,0));
   $("gsum").textContent=total;
   $("glist").replaceChildren(...all.map(x=>goalCard(x,today)));
-  if(!all.length)$("glist").append(el("div","Hali reja yo'q.","card mut"));
+  if(!all.length)$("glist").append(el("div",L("Hali reja yo'q."),"card mut"));
   $("gwarn").hidden=!open.length;
-  $("gwarn").textContent="⚠️ Rejangiz uchun bu oy "+total+" yig'ish kerak: "+open.map(([x])=>x.who).join(", ");
+  $("gwarn").textContent=L("⚠️ Rejangiz uchun bu oy ")+total+L(" yig'ish kerak: ")+open.map(([x])=>x.who).join(", ");
   badge("goal",open.length);
 }
 // Bank/bot xabari: "💳 ... karta **1234 / 🔴 Chiqim: 10 000 UZS / joy / 28.12.2026, 19:04 / toifa"
@@ -515,7 +563,7 @@ function parseBank(text){
 const bare=t=>norm(t).toLowerCase().replace(/karta|card|[^\p{L}\p{N}]/gu,"");
 async function addBank(){
   const m=$("pmsg"),found=parseBank($("ptext").value);m.className="mut";
-  if(!found.length){m.textContent="Xabarda summa va sanani topolmadim. «Chiqim: …» yoki «Kirim: …» qatori bo'lsin.";m.className="bad";return}
+  if(!found.length){m.textContent=L("Xabarda summa va sanani topolmadim. «Chiqim: …» yoki «Kirim: …» qatori bo'lsin.");m.className="bad";return}
   let added=0,dup=0;const unknown=new Set();
   for(const f of found){
     const kind=f.income?"income":"expense";
@@ -528,7 +576,7 @@ async function addBank(){
     added++;
   }
   $("ptext").value="";
-  m.textContent=added+" ta amaliyot qo'shildi."+(dup?" "+dup+" tasi avval qo'shilgan.":"")+(unknown.size?" «"+[...unknown].join(", ")+"» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi.":"");
+  m.textContent=added+L(" ta amaliyot qo'shildi.")+(dup?" "+dup+L(" tasi avval qo'shilgan."):"")+(unknown.size?" «"+[...unknown].join(", ")+L("» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi."):"");
 }
 
 function render(){
@@ -540,7 +588,7 @@ function render(){
   const income=cur.filter(x=>x.kind==="income").reduce((s,x)=>s+x.amount,0);
   $("total").textContent=fmt(total);
   const by=k=>fmt(ex.filter(x=>x.pay===k).reduce((s,x)=>s+x.amount,0));
-  $("balance").textContent="Kirim: +"+fmt(income)+" · Qoldiq: "+fmt(income-total)+" · Naqd: "+by("naqd")+" · Karta: "+by("karta")+(ex.some(x=>x.pay==="qarz")?" · Qarzga: "+by("qarz"):"");
+  $("balance").textContent=L("Kirim: +")+fmt(income)+L(" · Qoldiq: ")+fmt(income-total)+L(" · Naqd: ")+by("naqd")+L(" · Karta: ")+by("karta")+(ex.some(x=>x.pay==="qarz")?L(" · Qarzga: ")+by("qarz"):"");
   const sums={};for(const x of ex)sums[x.category]=(sums[x.category]||0)+x.amount;
   const cats=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
   let off=25,svg="";$("cats").replaceChildren();
@@ -548,18 +596,18 @@ function render(){
     svg+=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p;
     const r=el("button",null,"item"),l=el("span"),d=el("span",null,"dot"),open=openCat===c;d.style.background=color;
     r.type="button";r.setAttribute("aria-expanded",open);
-    l.append(d,document.createTextNode(icon(c)+" "+c+" · "+Math.round(p)+"% "+(open?"▲":"▼")));r.append(l,el("b",fmt(v)));
+    l.append(d,document.createTextNode(icon(c)+" "+L(c)+" · "+Math.round(p)+"% "+(open?"▲":"▼")));r.append(l,el("b",fmt(v)));
     r.onclick=()=>{openCat=open?null:c;render()};$("cats").append(r);
     // Shu kategoriyadagi har bir to'lov: qachon, nimadan, nima uchun
     if(open){const box=el("div",null,"sub");
       for(const x of ex.filter(x=>x.category===c))box.append(payRow(x));
       $("cats").append(box)}});
   $("donut").innerHTML=svg;$("donut").style.display=cats.length?"":"none";
-  if(!cats.length)$("cats").append(el("div","Bu davrda xarajat yo'q.","mut"));
+  if(!cats.length)$("cats").append(el("div",L("Bu davrda xarajat yo'q."),"mut"));
   const today=nowT().slice(0,10),mStart=today.slice(0,8)+"01";
   const spent=entries.filter(x=>x.kind==="expense"&&x.at>=mStart).reduce((s,x)=>s+x.amount,0);
   const passed=+today.slice(8),days=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).getUTCDate();
-  $("forecast").textContent=spent?`Kunlik o'rtacha: ${fmt(spent/passed)}. Shu sur'atda oy oxirigacha taxminan ${fmt(spent/passed*days)} sarflaysiz.`:"Prognoz uchun shu oyda xarajat kiriting.";
+  $("forecast").textContent=spent?{uz:`Kunlik o'rtacha: ${fmt(spent/passed)}. Shu sur'atda oy oxirigacha taxminan ${fmt(spent/passed*days)} sarflaysiz.`,ru:`В среднем в день: ${fmt(spent/passed)}. К концу месяца выйдет примерно ${fmt(spent/passed*days)}.`,en:`Daily average: ${fmt(spent/passed)}. About ${fmt(spent/passed*days)} by month end.`}[LANG]:L("Prognoz uchun shu oyda xarajat kiriting.");
   renderAdvice(entries,cur,today);
   entryList($("all"),cur);
   renderBooks(entries,today);
@@ -569,13 +617,13 @@ function render(){
   let soon=0;
   for(const x of rem){const left=dayN(x.due)-dayN(today);if(left<=3)soon++;
     const r=el("div",null,"item"),l=el("div");
-    l.append(el("div",fmt(x.amount)+(x.note?" · "+x.note:"")),el("div",x.due.split("-").reverse().join(".")+" · "+(left<0?"muddati "+-left+" kun o'tdi":left===0?"bugun":left+" kun qoldi"),left<=3?"bad":"mut"));
-    const b=el("button","To'landi");b.type="button";b.onclick=()=>{paying=paying===x.id?null:x.id;borrowing=false;render()};
+    l.append(el("div",fmt(x.amount)+(x.note?" · "+x.note:"")),el("div",x.due.split("-").reverse().join(".")+" · "+(left<0?L("muddati ")+-left+L(" kun o'tdi"):left===0?L("Bugun").toLowerCase():left+L(" kun qoldi")),left<=3?"bad":"mut"));
+    const b=el("button",L("To'landi"));b.type="button";b.onclick=()=>{paying=paying===x.id?null:x.id;borrowing=false;render()};
     r.append(l,b);$("rlist").append(r);
     const link=calendarLink(x,today);
-    if(link){const a=el("a","🔔 Telefonda eslatsin (5, 3, 1 kun oldin)","cal");a.href=link;a.target="_blank";a.rel="noopener";$("rlist").append(a)}
+    if(link){const a=el("a",L("🔔 Telefonda eslatsin (5, 3, 1 kun oldin)"),"cal");a.href=link;a.target="_blank";a.rel="noopener";$("rlist").append(a)}
     if(paying===x.id)$("rlist").append(payPanel(x))}
-  if(!rem.length)$("rlist").append(el("div","Faol eslatma yo'q.","mut"));
+  if(!rem.length)$("rlist").append(el("div",L("Faol eslatma yo'q."),"mut"));
   badge("remind",soon);
 }
 
@@ -583,7 +631,7 @@ function seg(box,list,get,set){
   for(const [k,label] of list){const b=el("button",label);b.type="button";b.dataset.t=k;b.setAttribute("aria-pressed",k===get());
     b.onclick=()=>{set(k);for(const o of box.children)o.setAttribute("aria-pressed",o.dataset.t===k);openId=null;show();render()};box.append(b)}
 }
-const show=()=>{for(const t of["home","report","remind","lent","deal","goal"])$(t).hidden=t!==tab};
+const show=()=>{for(const t of["home","report","remind","lent","deal","goal","profile"])$(t).hidden=t!==tab};
 
 let kind="expense";
 const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
@@ -621,22 +669,22 @@ function listen(btn,m,onText){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   const say=(t,bad)=>{m.textContent=t;m.className=bad?"bad":"mut"};
   if(listening){listening.stop();return}
-  if(!SR){say("Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching.",true);return}
-  const r=new SR();r.lang="uz-UZ";r.interimResults=false;r.maxAlternatives=1;
+  if(!SR){say(L("Bu brauzerda ovoz ishlamaydi. Android'da Chrome'dan oching."),true);return}
+  const r=new SR();r.lang={uz:"uz-UZ",ru:"ru-RU",en:"en-US"}[LANG];r.interimResults=false;r.maxAlternatives=1;
   let got=false;
   r.onresult=e=>{got=true;onText(e.results[0][0].transcript,say)};
-  r.onerror=e=>{got=true;say(e.error==="not-allowed"?"Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing.":e.error==="network"?"Ovoz uchun internet kerak.":"Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
-  r.onend=()=>{listening=null;btn.textContent="🎤";if(!got)say("Ovoz eshitilmadi, qayta urinib ko'ring.",true)};
-  listening=r;btn.textContent="⏹";say("Tinglayapman…");r.start();
+  r.onerror=e=>{got=true;say(e.error==="not-allowed"?L("Mikrofonga ruxsat berilmagan. Brauzer sozlamasidan yoqing."):e.error==="network"?L("Ovoz uchun internet kerak."):L("Ovoz eshitilmadi, qayta urinib ko'ring."),true)};
+  r.onend=()=>{listening=null;btn.textContent="🎤";if(!got)say(L("Ovoz eshitilmadi, qayta urinib ko'ring."),true)};
+  listening=r;btn.textContent="⏹";say(L("Tinglayapman…"));r.start();
 }
 $("mic").onclick=()=>listen($("mic"),$("msg"),(text,say)=>{
-  const p=parseVoice(text),way=norm(text).toLowerCase().match(/(^| )(karta|plastik|naqd|naxt)/);
-  if(way)setPay(/naqd|naxt/.test(way[2])?"naqd":"karta");
+  const p=parseVoice(text),way=norm(text).toLowerCase().match(/(^| )(karta|plastik|naqd|naxt|card|cash|карт|налич)/);
+  if(way)setPay(/naqd|naxt|cash|налич/.test(way[2])?"naqd":"karta");
   const named=cards().find(c=>norm(text).toLowerCase().includes(norm(c.name).toLowerCase()));
   if(named){setPay("karta");$("card").value=named.id}
   $("cardrow").hidden=!(pay==="karta"&&cards().length);
-  if(p){$("amount").value=p.a;$("purpose").value=p.rest.replace(/(^| )(karta|plastik|naqd|naxt)[a-z']*/g,"").trim();say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")}
-  else{$("purpose").value=text;say("Summani ajratolmadim, uni qo'lda yozing.",true)}});
+  if(p){$("amount").value=p.a;$("purpose").value=p.rest.replace(/(^| )(karta|plastik|naqd|naxt|card|cash|картой|карта|наличными|наличные)[a-z']*/g,"").trim();say(L("Eshitdim: «")+text+L("». Tekshirib, «Qo'sh»ni bosing."))}
+  else{$("purpose").value=text;say(L("Summani ajratolmadim, uni qo'lda yozing."),true)}});
 
 const MONTHS=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sent[ya]*br","okt[ya]*br","noyabr","dekabr"];
 // Gapdan sanani ajratadi: "bugun", "ertaga", "3 kundan keyin", "bir haftadan keyin", "25 yanvarda", "25.01"
@@ -663,58 +711,81 @@ function parseDue(text,today){
       return{due:iso(new Date(Date.UTC(y,mo,Math.min(base.getUTCDate(),last)))),rest:cut(m)}}}
   m=t.match(/(?<![a-z'])(bugun|indinga|ertaga)[a-z']*/);
   if(m)return{due:plus({bugun:0,ertaga:1,indinga:2}[m[1]]),rest:cut(m)};
+  m=t.match(/(послезавтра|завтра|сегодня|day after tomorrow|tomorrow|today)/);
+  if(m)return{due:plus(/послезавтра|after/.test(m[1])?2:/завтра|tomorrow/.test(m[1])?1:0),rest:cut(m)};
   return{due:null,rest:t.trim()};
 }
 $("rmic").onclick=()=>listen($("rmic"),$("rmsg"),(text,say)=>{
   const d=parseDue(text,nowT().slice(0,10)),p=parseVoice(d.rest);
   $("rdate").value=d.due||"";$("ramount").value=p?p.a:"";$("rnote").value=p?p.rest:d.rest;
-  const miss=[p?null:"summani",d.due?null:"sanani"].filter(Boolean);
-  if(miss.length)say("Eshitdim: «"+text+"». Men "+miss.join(" va ")+" tushunmadim, qo'lda kiriting.",true);
-  else say("Eshitdim: «"+text+"». Tekshirib, «Qo'sh»ni bosing.")});
+  const miss=[p?null:L("summani"),d.due?null:L("sanani")].filter(Boolean);
+  if(miss.length)say(L("Eshitdim: «")+text+L("». Men ")+miss.join(L(" va "))+L(" tushunmadim, qo'lda kiriting."),true);
+  else say(L("Eshitdim: «")+text+L("». Tekshirib, «Qo'sh»ni bosing."))});
 
 $("add").onsubmit=async e=>{
   e.preventDefault();const p=parseAmount($("amount").value),m=$("msg");m.className="mut";
-  if(!p){m.textContent="Summani yozing. Masalan: 50000";m.className="bad";return}
+  if(!p){m.textContent=L("Summani yozing. Masalan: 50000");m.className="bad";return}
   const text=[p.rest,$("purpose").value.trim()].filter(Boolean).join(" ");
   let data;
   if(kind==="income"){const [src,...n]=text.split(/\s+/);data={kind,amount:p.a,category:(src||"boshqa").toLowerCase(),note:n.join(" "),at:nowT()}}
   else data={kind,amount:p.a,category:text?classify(text):"boshqa",note:text,at:nowT()};
   data.pay=pay;if(pay==="karta"&&cards().length)data.card=$("card").value;
-  if(await save(col.add(data),m)){m.textContent="Qo'shildi: "+fmt(data.amount)+" — "+data.category;$("add").reset();setKind("expense");setPay("naqd");$("cardrow").hidden=true}
+  if(await save(col.add(data),m)){m.textContent=L("Qo'shildi: ")+fmt(data.amount)+" — "+L(data.category);$("add").reset();setKind("expense");setPay("naqd");$("cardrow").hidden=true}
 };
 $("radd").onsubmit=async e=>{
   e.preventDefault();const p=parseAmount($("ramount").value),due=$("rdate").value,m=$("rmsg");
-  if(!p||!due){m.textContent="Summa va sanani kiriting.";m.className="bad";return}
-  if(await save(col.add({kind:"reminder",amount:p.a,due,note:$("rnote").value.trim(),paid:false,at:nowT()}),m)){$("radd").reset();m.textContent="Eslatma qo'shildi.";m.className="mut"}
+  if(!p||!due){m.textContent=L("Summa va sanani kiriting.");m.className="bad";return}
+  if(await save(col.add({kind:"reminder",amount:p.a,due,note:$("rnote").value.trim(),paid:false,at:nowT()}),m)){$("radd").reset();m.textContent=L("Eslatma qo'shildi.");m.className="mut"}
 };
+
+// Profil: shaxsiy ma'lumotlar alohida kalitda, faqat shu telefonda
+function profile(){
+  const KEY="xarajat-profile",ids=["name","phone","birth","passport","pinfl","issuer","issued","expiry","address"],secret=["passport","pinfl"];
+  const m=$("pfmsg");let open=false;
+  const hide=()=>{for(const k of secret)$("pf-"+k).type=open?"text":"password";$("peye").textContent=L(open?L("Yashirish"):L("Ko'rsatish"))};
+  let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  for(const k of ids)$("pf-"+k).value=data[k]||"";
+  hide();
+  $("peye").onclick=()=>{open=!open;hide()};
+  $("pform").onsubmit=e=>{e.preventDefault();
+    const v=Object.fromEntries(ids.map(k=>[k,$("pf-"+k).value.trim()]));v.passport=v.passport.toUpperCase();
+    if(v.pinfl&&!/^\d{14}$/.test(v.pinfl)){m.textContent=L("JSHSHIR 14 ta raqam bo'ladi.");m.className="bad";return}
+    try{localStorage.setItem(KEY,JSON.stringify(v));m.textContent=L("Saqlandi.");m.className="mut";$("pf-passport").value=v.passport}
+    catch(e){m.textContent=L("Saqlanmadi: telefon xotirasini tekshirib, qayta urinib ko'ring.");m.className="bad"}};
+  $("pdel").onclick=e=>{const b=e.currentTarget;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L("Rostdanmi?");return}
+    localStorage.removeItem(KEY);$("pform").reset();delete b.dataset.sure;b.textContent=L("Ma'lumotni o'chirish")};
+  langButtons($("langs"));
+}
 
 (()=>{
   const KEY="xarajat-v1";let cb,rows;
   // Yozuvlar faqat shu telefonda (localStorage) saqlanadi
   try{rows=JSON.parse(localStorage.getItem(KEY)||"[]")}
-  catch(e){$("status").textContent="Saqlangan yozuvlarni o'qib bo'lmadi. Brauzer sozlamalarini tekshiring.";return}
+  catch(e){$("status").textContent=L("Saqlangan yozuvlarni o'qib bo'lmadi. Brauzer sozlamalarini tekshiring.");return}
   const emit=()=>cb({docs:rows.map(x=>({id:x.id,data:()=>x}))});
   const put=next=>{localStorage.setItem(KEY,JSON.stringify(next));rows=next;emit()};
   col={add:async d=>put([...rows,{...d,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)}]),
     doc:id=>({update:async p=>put(rows.map(x=>x.id===id?{...x,...p}:x)),delete:async()=>put(rows.filter(x=>x.id!==id))})};
   cb=q=>{$("status").hidden=true;$("nav").hidden=false;items=q.docs.map(d=>d.data());show();render()};
-  seg($("period"),[["bugun","Bugun"],["hafta","Hafta"],["oy","Oy"],["hammasi","Hammasi"]],()=>period,k=>period=k);
+  seg($("period"),[["bugun",L("Bugun")],["hafta",L("Hafta")],["oy",L("Oy")],["hammasi",L("Hammasi")]],()=>period,k=>period=k);
   seg($("nav"),Object.entries(NAV),()=>tab,k=>tab=k);
   $("gwarn").onclick=()=>{$("nav").querySelector("[data-t=goal]").click()};
   $("gadd").onsubmit=async e=>{e.preventDefault();const m=$("gmsg"),who=$("gwho").value.trim(),p=parseAmount($("gamount").value),month=$("gmonth").value,day=+$("gday").value;
     m.className="bad";
-    if(!who||!p)return m.textContent="Maqsad va summani yozing.";
-    if(!/^\d{4}-\d{2}$/.test(month)||month<=nowT().slice(0,7))return m.textContent="Kelgusi oylardan birini tanlang.";
-    if(!(day>=1&&day<=28&&Number.isInteger(day)))return m.textContent="Kun 1 dan 28 gacha bo'lsin.";
+    if(!who||!p)return m.textContent=L("Maqsad va summani yozing.");
+    if(!/^\d{4}-\d{2}$/.test(month)||month<=nowT().slice(0,7))return m.textContent=L("Kelgusi oylardan birini tanlang.");
+    if(!(day>=1&&day<=28&&Number.isInteger(day)))return m.textContent=L("Kun 1 dan 28 gacha bo'lsin.");
     m.className="mut";
-    if(await save(col.add({kind:"goal",who,amount:p.a,month,day,payments:[],at:nowT()}),m)){$("gadd").reset();m.textContent="Reja tuzildi."}};
+    if(await save(col.add({kind:"goal",who,amount:p.a,month,day,payments:[],at:nowT()}),m)){$("gadd").reset();m.textContent=L("Reja tuzildi.")}};
   $("pbtn").onclick=addBank;
   $("cadd").onsubmit=async e=>{e.preventDefault();const name=$("cname").value.trim(),t=$("cbal").value.trim(),p=parseAmount(t),m=$("cmsg");
-    if(!name||!(p||t==="0")){m.textContent="Karta nomi va qoldiqni yozing.";return}
-    if(/\d{8,}/.test(name.replace(/\s/g,""))){m.textContent="Karta raqamini yozmang, faqat nom yozing.";return}
-    if(await save(col.add({kind:"card",name,start:p?p.a:0,at:nowT()}),m)){$("cadd").reset();m.textContent="Karta qo'shildi."}};
+    if(!name||!(p||t==="0")){m.textContent=L("Karta nomi va qoldiqni yozing.");return}
+    if(/\d{8,}/.test(name.replace(/\s/g,""))){m.textContent=L("Karta raqamini yozmang, faqat nom yozing.");return}
+    if(await save(col.add({kind:"card",name,start:p?p.a:0,at:nowT()}),m)){$("cadd").reset();m.textContent=L("Karta qo'shildi.")}};
   $("ladd").onsubmit=e=>addBook("lent","l",e);$("dadd").onsubmit=e=>addBook("deal","d",e);
   navigator.storage?.persist?.();
+  profile();
   emit();
 })();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
@@ -736,12 +807,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   function open(){document.body.classList.remove("locked");$("lock").hidden=true;pin=first="";refresh()}
   function show(m,err){
     mode=m;pin="";draw();$("lerr").textContent=err||"";document.body.classList.add("locked");$("lock").hidden=false;
-    $("ltitle").textContent={enter:"Parolni kiriting",set:"4 xonali yangi parol o'ylab toping",again:"Parolni yana bir marta kiriting",offer:"Face ID yoki barmoq izi bilan ham kirasizmi?"}[m];
+    $("ltitle").textContent={enter:L("Parolni kiriting"),set:L("4 xonali yangi parol o'ylab toping"),again:L("Parolni yana bir marta kiriting"),offer:L("Face ID yoki barmoq izi bilan ham kirasizmi?")}[m];
     $("keys").hidden=$("dots").hidden=m==="offer";
     const x=$("lextra");x.replaceChildren();
     const c=read();
-    if(m==="offer")x.append(btn("Ha, yoqish",async()=>{if(await enroll())open();else $("lerr").textContent="Yoqilmadi. Keyinroq «Parol va himoya»dan urinib ko'ring."},"pri"),btn("Keyinroq",open));
-    if(m==="enter"){if(c?.cred)x.append(btn("👆 Face ID / barmoq izi",bio,"pri"));x.append(btn("Parolni unutdim",forgot))}
+    if(m==="offer")x.append(btn(L("Ha, yoqish"),async()=>{if(await enroll())open();else $("lerr").textContent=L("Yoqilmadi. Keyinroq «Parol va himoya»dan urinib ko'ring.")},"pri"),btn(L("Keyinroq"),open));
+    if(m==="enter"){if(c?.cred)x.append(btn(L("👆 Face ID / barmoq izi"),bio,"pri"));x.append(btn(L("Parolni unutdim"),forgot))}
   }
   async function enroll(){
     try{
@@ -753,15 +824,15 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   async function bio(){
     const c=read();if(!c?.cred||busy)return;busy=true;
     try{await navigator.credentials.get({publicKey:{challenge:rand(32),allowCredentials:[{type:"public-key",id:unb(c.cred),transports:["internal"]}],userVerification:"required",timeout:60000}});open()}
-    catch(e){$("lerr").textContent="Tasdiqlanmadi. Parolni kiriting."}
+    catch(e){$("lerr").textContent=L("Tasdiqlanmadi. Parolni kiriting.")}
     busy=false;
   }
   // Parolni tiklaydigan server yo'q: yagona yo'l — hamma ma'lumotni o'chirib, yangidan boshlash
   function forgot(){
-    const x=$("lextra"),inp=el("input");inp.placeholder="OCHIRISH deb yozing";inp.autocomplete="off";
-    x.replaceChildren(el("div","Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi.","bad"),inp,
-      btn("Hammasini o'chirish",()=>{if(inp.value.trim().toUpperCase()!=="OCHIRISH")return;localStorage.removeItem("xarajat-v1");localStorage.removeItem(KEY);location.reload()},"bad"),
-      btn("Bekor qilish",()=>show("enter")));
+    const x=$("lextra"),inp=el("input");inp.placeholder=L("OCHIRISH deb yozing");inp.autocomplete="off";
+    x.replaceChildren(el("div",L("Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi."),"bad"),inp,
+      btn(L("Hammasini o'chirish"),()=>{if(inp.value.trim().toUpperCase()!==L("OCHIRISH"))return;localStorage.removeItem("xarajat-v1");localStorage.removeItem("xarajat-profile");localStorage.removeItem(KEY);location.reload()},"bad"),
+      btn(L("Bekor qilish"),()=>show("enter")));
   }
   async function press(d){
     if(busy)return;
@@ -770,14 +841,14 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
     busy=true;const entered=pin,c=read();
     if(mode==="set"){first=entered;show("again")}
     else if(mode==="again"){
-      if(entered!==first)show("set","Parollar mos kelmadi, qaytadan.");
+      if(entered!==first)show("set",L("Parollar mos kelmadi, qaytadan."));
       else{const salt=b64(rand(16));write({...c,salt,hash:await hash(entered,salt),fails:0,until:0});
         if(!c?.cred&&await hasBio())show("offer");else open()}
     }else{
       const wait=Math.ceil(((c.until||0)-Date.now())/1000);
-      if(wait>0)show("enter",wait+" soniyadan keyin urinib ko'ring.");
+      if(wait>0)show("enter",wait+L(" soniyadan keyin urinib ko'ring."));
       else if(await hash(entered,c.salt)===c.hash){write({...c,fails:0,until:0});open()}
-      else{const fails=(c.fails||0)+1;write({...c,fails,until:fails>=5?Date.now()+30000:0});show("enter",fails>=5?"Ko'p xato. 30 soniya kuting.":"Parol noto'g'ri.")}
+      else{const fails=(c.fails||0)+1;write({...c,fails,until:fails>=5?Date.now()+30000:0});show("enter",fails>=5?L("Ko'p xato. 30 soniya kuting."):L("Parol noto'g'ri."))}
     }
     busy=false;
   }
@@ -787,10 +858,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   document.addEventListener("keydown",e=>{if($("lock").hidden||e.target.tagName==="INPUT")return;if(/^\d$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("⌫")});
   $("locknow").onclick=()=>show("enter");
   $("pinchange").onclick=()=>show("set");
-  $("bioon").onclick=async()=>{$("secmsg").textContent=await enroll()?"Yoqildi.":"Yoqilmadi.";refresh()};
+  $("bioon").onclick=async()=>{$("secmsg").textContent=await enroll()?L("Yoqildi."):L("Yoqilmadi.");refresh()};
   // Ilovadan 1 daqiqadan ko'p chiqib tursangiz, parol qayta so'raladi
   document.addEventListener("visibilitychange",()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000&&read()?.hash&&$("lock").hidden)show("enter")});
-  show(read()?.hash?"enter":"set");
+  langButtons($("llangs"));
+  const keep=sessionStorage.getItem("xarajat-open");sessionStorage.removeItem("xarajat-open");
+  if(keep&&read()?.hash)open();else show(read()?.hash?"enter":"set");
 })();
 </script>
 </body>
