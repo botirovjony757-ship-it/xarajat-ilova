@@ -53,6 +53,7 @@ details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:point
 .pay{padding:12px 0;border-top:1px solid var(--line)}.pay:first-child{border-top:0}
 .pay .acts button{font-size:14px}
 #advice p{margin:10px 0 0;font-size:15px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -80,6 +81,10 @@ details summary{color:var(--acc);font-weight:700;padding:10px 0 2px;cursor:point
     <div class="row"><button class="pri" style="flex:1">Qo'sh</button></div>
     <div id="msg" class="mut" role="status">Mikrofonni bosib ayting: «ellik ming taksiga».</div>
   </form>
+  <div class="card"><details><summary>📋 Bank xabarini qo'yish</summary>
+    <textarea id="ptext" rows="6" placeholder="Chiqim: 10 000 UZS … xabarini shu yerga qo'ying. Bir nechtasini birdan qo'yish ham mumkin."></textarea>
+    <div class="row" style="margin-top:8px"><button type="button" class="pri" id="pbtn" style="flex:1">Ajratib qo'shish</button></div>
+    <div id="pmsg" class="mut" role="status"></div></details></div>
   <h2>Oxirgi yozuvlar</h2><div id="recent" class="card"></div>
 </section>
 
@@ -338,9 +343,9 @@ const split=way=>{const [pay,card]=way.split(":");return card?{pay,card}:{pay}};
 const payText=x=>{const c=x.card&&cards().find(c=>c.id===x.card);return c?"💳 "+c.name:payLabel[x.pay]};
 // Kartadagi harakatlar. Shartnoma to'lovi daromad yozuvida hisoblangani uchun bu yerda takrorlanmaydi
 function moved(id){
-  let n=0;
+  let n=0;const since=items.find(c=>c.id===id)?.at;
   for(const x of items){
-    if(x.card===id){if(x.kind==="income")n+=x.amount;else if(["expense","repay","lent"].includes(x.kind))n-=x.amount}
+    if(x.card===id&&!(x.imported&&x.at<since)){if(x.kind==="income")n+=x.amount;else if(["expense","repay","lent"].includes(x.kind))n-=x.amount}
     if(x.kind==="lent")for(const y of x.payments||[])if(y.card===id)n+=y.amount;
   }
   return n;
@@ -470,6 +475,43 @@ function renderGoals(today){
   $("gwarn").textContent="⚠️ Rejangiz uchun bu oy "+total+" yig'ish kerak: "+open.map(([x])=>x.who).join(", ");
   badge("goal",open.length);
 }
+// Bank/bot xabari: "💳 ... karta **1234 / 🔴 Chiqim: 10 000 UZS / joy / 28.12.2026, 19:04 / toifa"
+// Karta raqamining oxirgi raqamlari saqlanmaydi
+function parseBank(text){
+  const lines=text.split(/\r?\n/).map(l=>norm(l).replace(/^[^\p{L}\p{N}]+/u,"").trim()).filter(l=>l&&!/\[\d/.test(l));
+  const head=/^(chiqim|kirim)\s*:\s*(\d.*)$/i,date=/(\d{2})\.(\d{2})\.(\d{4}),?\s+(\d{1,2}):(\d{2})/,isCard=/karta|card/i;
+  const out=[];
+  lines.forEach((l,i)=>{
+    const m=l.match(head);if(!m)return;
+    const p=parseAmount(m[2]);if(!p)return;
+    let cardName="";for(let k=i-1;k>=0&&k>=i-3;k--)if(isCard.test(lines[k])){cardName=lines[k].replace(/[*•].*$/,"").replace(/\s*\d{4,}.*$/,"").trim();break}
+    const rest=[];for(let k=i+1;k<lines.length&&!head.test(lines[k])&&!/\*{2}/.test(lines[k]);k++)rest.push(lines[k]);
+    const d=rest.findIndex(x=>date.test(x));if(d<0)return;
+    const t=rest[d].match(date);
+    out.push({income:m[1].toLowerCase()==="kirim",amount:p.a,cardName,note:rest.slice(0,d).join(" "),
+      at:t[3]+"-"+t[2]+"-"+t[1]+"T"+pad(t[4])+":"+t[5]+":00",group:rest[d+1]||""});
+  });
+  return out;
+}
+const bare=t=>norm(t).toLowerCase().replace(/karta|card|[^\p{L}\p{N}]/gu,"");
+async function addBank(){
+  const m=$("pmsg"),found=parseBank($("ptext").value);m.className="mut";
+  if(!found.length){m.textContent="Xabarda summa va sanani topolmadim. «Chiqim: …» yoki «Kirim: …» qatori bo'lsin.";m.className="bad";return}
+  let added=0,dup=0;const unknown=new Set();
+  for(const f of found){
+    const kind=f.income?"income":"expense";
+    if(items.some(x=>x.kind===kind&&x.amount===f.amount&&x.at===f.at&&x.note===f.note)){dup++;continue}
+    const card=f.cardName&&cards().find(c=>{const a=bare(c.name),b=bare(f.cardName);return a&&b&&(a.includes(b)||b.includes(a))});
+    if(!card&&f.cardName)unknown.add(f.cardName);
+    const guess=classify(f.note+" "+f.group);
+    const category=/ovqat/i.test(f.group)?"ovqat":CATS[guess]?guess:!f.group||/aniqlanmagan/i.test(f.group)?"boshqa":f.group.toLowerCase();
+    if(!await save(col.add({kind,amount:f.amount,category,note:f.note,at:f.at,pay:"karta",imported:true,...(card?{card:card.id}:{})}),m))return;
+    added++;
+  }
+  $("ptext").value="";
+  m.textContent=added+" ta amaliyot qo'shildi."+(dup?" "+dup+" tasi avval qo'shilgan.":"")+(unknown.size?" «"+[...unknown].join(", ")+"» nomli karta yo'q: shu nom bilan qo'shsangiz, keyingilari o'sha kartaga yoziladi.":"");
+}
+
 function render(){
   renderCards();
   const entries=items.filter(x=>["expense","income","repay"].includes(x.kind)).sort(byDate);
@@ -647,6 +689,7 @@ $("radd").onsubmit=async e=>{
     if(!(day>=1&&day<=28&&Number.isInteger(day)))return m.textContent="Kun 1 dan 28 gacha bo'lsin.";
     m.className="mut";
     if(await save(col.add({kind:"goal",who,amount:p.a,month,day,payments:[],at:nowT()}),m)){$("gadd").reset();m.textContent="Reja tuzildi."}};
+  $("pbtn").onclick=addBank;
   $("cadd").onsubmit=async e=>{e.preventDefault();const name=$("cname").value.trim(),t=$("cbal").value.trim(),p=parseAmount(t),m=$("cmsg");
     if(!name||!(p||t==="0")){m.textContent="Karta nomi va qoldiqni yozing.";return}
     if(/\d{8,}/.test(name.replace(/\s/g,""))){m.textContent="Karta raqamini yozmang, faqat nom yozing.";return}
