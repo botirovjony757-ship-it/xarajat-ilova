@@ -91,6 +91,8 @@ body.nomoney .money,body.nomoney #csum,body.nomoney #clist b{filter:blur(8px)}
 .pform label{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .pform label input{width:auto;margin:0}
 .links{display:flex;gap:16px;margin-bottom:12px}
+.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px;font-size:18px}
+.phead button{width:44px;height:44px;border-radius:50%;font-size:24px;padding:0;flex-shrink:0}
 </style>
 </head>
 <body class="locked">
@@ -286,6 +288,7 @@ const D={"Yuklanmoqda…": ["Загрузка…", "Loading…"], "Shu oy qoldiq
 Object.assign(D,{"Menyu": ["Меню", "Menu"], "Yozuvlardan qidirish": ["Поиск по записям", "Search entries"], "Eslatmalar": ["Напоминания", "Reminders"], "Umumiy balans": ["Общий баланс", "Total balance"], "Summalarni yashirish": ["Скрыть суммы", "Hide amounts"], "Naqd hamyonim": ["Мои наличные", "My cash"], "Qo'ldagi naqd pul": ["Наличные на руках", "Cash in hand"], "Ovoz bilan": ["Голосом", "By voice"], "Kartalar": ["Карты", "Cards"], "Bank xabari": ["Из банка", "Bank text"], "📅 Shu oy": ["📅 Этот месяц", "📅 This month"], "Xizmatlar": ["Сервисы", "Services"], "Xavfsizlik": ["Безопасность", "Security"], "Til": ["Язык", "Language"], "Dastur haqida": ["О приложении", "About"], "Xarajat Tracker: kirim-chiqim, qarz, shartnoma va rejalar. Ma'lumotlar faqat shu telefonda saqlanadi.": ["Xarajat Tracker: доходы и расходы, долги, договоры и цели. Данные хранятся только на этом телефоне.", "Xarajat Tracker: income and expenses, loans, contracts and goals. Data stays on this phone only."], "Ilovani ulashish": ["Поделиться приложением", "Share the app"], "Havola nusxalandi.": ["Ссылка скопирована.", "Link copied."], "Asosiy": ["Главная", "Home"]});
 Object.assign(D,{"To'lov": ["Оплата", "Pay"], "Qidiruv": ["Поиск", "Search"], "Bu ilova pul o'tkazmaydi. Click yoki Payme'da to'lang, shu yerda xarajat qilib yozib qo'ying.": ["Приложение не переводит деньги. Оплатите в Click или Payme и запишите расход здесь.", "This app does not transfer money. Pay in Click or Payme, then record the expense here."], "Mobil operatorlar": ["Мобильные операторы", "Mobile operators"], "Davlat xizmatlari va YHXX (GAI)": ["Госуслуги и ГАИ", "Government services and traffic police"], "Kommunal to'lovlar": ["Коммунальные платежи", "Utilities"], "Mikrokredit va muddatli to'lov": ["Микрокредиты и рассрочка", "Microloans and instalments"], "Bank kreditlarini so'ndirish": ["Погашение банковских кредитов", "Bank loan repayment"], "Internet provayderlar": ["Интернет-провайдеры", "Internet providers"], "Soliqlar": ["Налоги", "Taxes"], "Internet xizmatlar": ["Интернет-сервисы", "Online services"], "TV": ["ТВ", "TV"], "Ta'lim": ["Образование", "Education"], "Transport": ["Транспорт", "Transport"], "Sug'urta": ["Страхование", "Insurance"], "Xayriya": ["Благотворительность", "Charity"], "Boshqa to'lovlar": ["Другие платежи", "Other payments"], "Jarima": ["Штраф", "Fine"], "Davlat boji": ["Госпошлина", "State fee"], "Pasport / ID": ["Паспорт / ID", "Passport / ID"], "Avtomobil": ["Автомобиль", "Vehicle"], "Elektr": ["Электричество", "Electricity"], "Gaz": ["Газ", "Gas"], "Suv": ["Вода", "Water"], "Issiqlik": ["Отопление", "Heating"], "Chiqindi": ["Вывоз мусора", "Waste"], "Uy-joy": ["Жильё", "Housing"], "Mikrokredit": ["Микрокредит", "Microloan"], "Muddatli to'lov": ["Рассрочка", "Instalment"], "Kredit": ["Кредит", "Loan"], "Ipoteka": ["Ипотека", "Mortgage"], "Avtokredit": ["Автокредит", "Car loan"], "Mol-mulk solig'i": ["Налог на имущество", "Property tax"], "Yer solig'i": ["Земельный налог", "Land tax"], "Daromad solig'i": ["Подоходный налог", "Income tax"], "O'yinlar": ["Игры", "Games"], "Obuna": ["Подписка", "Subscription"], "Kabel TV": ["Кабельное ТВ", "Cable TV"], "Bog'cha": ["Детсад", "Kindergarten"], "Maktab": ["Школа", "School"], "Universitet": ["Университет", "University"], "Kurs": ["Курсы", "Course"], "Metro": ["Метро", "Metro"], "Avtobus": ["Автобус", "Bus"], "Taksi": ["Такси", "Taxi"], "Poyezd": ["Поезд", "Train"], "Aviabilet": ["Авиабилет", "Flight"], "OSAGO": ["ОСАГО", "Car insurance"], "Boshqa": ["Другое", "Other"], "Xizmatni tanlang": ["Выберите услугу", "Choose a service"], "Izoh (ixtiyoriy)": ["Комментарий (необязательно)", "Note (optional)"], "Keyingi oy eslatsin": ["Напомнить в следующем месяце", "Remind me next month"], "Xarajatga yozish": ["Записать в расходы", "Record expense"], "Click'ni ochish ↗": ["Открыть Click ↗", "Open Click ↗"], "Payme'ni ochish ↗": ["Открыть Payme ↗", "Open Payme ↗"], "Xizmat va summani kiriting.": ["Выберите услугу и сумму.", "Choose a service and enter the amount."], "Hech narsa topilmadi.": ["Ничего не найдено.", "Nothing found."], "internet": ["интернет", "internet"], "soliq": ["налоги", "taxes"], "davlat xizmati": ["госуслуги", "government"], "sug'urta": ["страхование", "insurance"], "xayriya": ["благотворительность", "charity"]});
 Object.assign(D,{"Televidenie": ["Телевидение", "Television"], "Xosting va domenlar": ["Хостинг и домены", "Hosting and domains"], "Telefoniya": ["Телефония", "Telephony"], "Ko'ngil ochar va dam olish": ["Развлечения и отдых", "Entertainment and leisure"], "Sog'liq": ["Здоровье", "Health"], "Transport va avtoturargoh": ["Транспорт и парковка", "Transport and parking"], "Ko'chmas mulk": ["Недвижимость", "Real estate"], "Hisob raqamiga to'lov": ["Оплата на расчётный счёт", "Payment to a bank account"], "Bozorlar": ["Рынки", "Markets"], "Yuridik xizmatlar": ["Юридические услуги", "Legal services"], "Moliyaviy xizmatlar": ["Финансовые услуги", "Financial services"], "Internet to'plamlar": ["Интернет-пакеты", "Internet bundles"], "Sport": ["Спорт", "Sport"], "Sayohatlar": ["Путешествия", "Travel"], "Onlayn do'konlar": ["Интернет-магазины", "Online shops"], "Aviaparvozlar": ["Авиаперелёты", "Flights"], "Xosting": ["Хостинг", "Hosting"], "Domen": ["Домен", "Domain"], "Uy telefoni": ["Домашний телефон", "Landline"], "IP-telefoniya": ["IP-телефония", "VoIP"], "Kino": ["Кино", "Cinema"], "Konsert": ["Концерт", "Concert"], "Dam olish maskani": ["Зона отдыха", "Resort"], "Hayot sug'urtasi": ["Страхование жизни", "Life insurance"], "Mol-mulk sug'urtasi": ["Страхование имущества", "Property insurance"], "Shifoxona": ["Клиника", "Clinic"], "Dorixona": ["Аптека", "Pharmacy"], "Stomatolog": ["Стоматолог", "Dentist"], "Analiz": ["Анализы", "Lab tests"], "Avtoturargoh": ["Парковка", "Parking"], "Ijara": ["Аренда", "Rent"], "Uy xaridi": ["Покупка жилья", "Home purchase"], "Oziq-ovqat bozori": ["Продуктовый рынок", "Food market"], "Kiyim bozori": ["Вещевой рынок", "Clothing market"], "Qurilish bozori": ["Строительный рынок", "Building materials market"], "Notarius": ["Нотариус", "Notary"], "Advokat": ["Адвокат", "Lawyer"], "Sport zali": ["Спортзал", "Gym"], "Stadion": ["Стадион", "Stadium"], "Basseyn": ["Бассейн", "Pool"], "Tur paket": ["Турпакет", "Tour package"], "Mehmonxona": ["Гостиница", "Hotel"], "Bagaj": ["Багаж", "Baggage"], "sport": ["спорт", "sport"], "sayohat": ["путешествия", "travel"], "xaridlar": ["покупки", "shopping"], "xizmatlar": ["услуги", "services"], "ko'chmas mulk": ["недвижимость", "real estate"]});
+Object.assign(D,{"Elektroenergiya (jismoniy shaxs)": ["Электроэнергия (физлицо)", "Electricity (individual)"], "Elektroenergiya (penya)": ["Электроэнергия (пеня)", "Electricity (penalty)"], "Elektroenergiya (yuridik shaxs)": ["Электроэнергия (юрлицо)", "Electricity (business)"], "Gaz (jismoniy shaxs)": ["Газ (физлицо)", "Gas (individual)"], "Gaz (yuridik shaxs)": ["Газ (юрлицо)", "Gas (business)"], "Gaz (penya)": ["Газ (пеня)", "Gas (penalty)"], "Sovuq suv": ["Холодная вода", "Cold water"], "Issiq suv": ["Горячая вода", "Hot water"], "Telefon raqami": ["Номер телефона", "Phone number"], "Shaxsiy hisob raqami": ["Номер лицевого счёта", "Personal account number"], "Shartnoma yoki hisob raqami": ["Номер договора или счёта", "Contract or account number"], "Raqamni nusxalash": ["Копировать номер", "Copy the number"], "Raqam nusxalandi. Endi Click yoki Payme'ga qo'ying.": ["Номер скопирован. Вставьте его в Click или Payme.", "Copied. Paste it into Click or Payme."], "To'lagach, shu yerga yozib qo'ying": ["После оплаты запишите здесь", "After paying, record it here"], "Bu karta raqamiga o'xshaydi. Karta raqamini yozmang.": ["Похоже на номер карты. Не вводите его.", "This looks like a card number. Do not enter it."], "Orqaga": ["Назад", "Back"]});
 const L=k=>LANG==="uz"||!Object.hasOwn(D,k)?k:D[k][LANG==="ru"?0:1];
 document.documentElement.lang=LANG;
 // Sahifadagi tayyor matnlar bir marta tarjima qilinadi (skriptlar ishga tushishidan oldin)
@@ -704,7 +707,7 @@ function homeSetup(){
 // To'lov turlari: pul o'tkazilmaydi, to'langani xarajat qilib yoziladi
 const PAYS=[["📶","Mobil operatorlar","aloqa",["Beeline","Ucell","Uzmobile","Mobiuz","Humans"]],
   ["🏛","Davlat xizmatlari va YHXX (GAI)","davlat xizmati",["Jarima","Davlat boji","Pasport / ID","Avtomobil"]],
-  ["💡","Kommunal to'lovlar","kommunal",["Elektr","Gaz","Suv","Issiqlik","Chiqindi","Uy-joy"]],
+  ["💡","Kommunal to'lovlar","kommunal",["Elektroenergiya (jismoniy shaxs)","Elektroenergiya (penya)","Elektroenergiya (yuridik shaxs)","Gaz (jismoniy shaxs)","Gaz (yuridik shaxs)","Gaz (penya)","Sovuq suv","Issiq suv","Issiqlik","Chiqindi","Uy-joy"]],
   ["％","Mikrokredit va muddatli to'lov","qarz",["Mikrokredit","Muddatli to'lov"]],
   ["🏦","Bank kreditlarini so'ndirish","qarz",["Kredit","Ipoteka","Avtokredit"]],
   ["🌐","Internet provayderlar","internet",["Uztelecom","Sarkor Telecom","TPS","Comnet"]],
@@ -731,39 +734,57 @@ const PAYS=[["📶","Mobil operatorlar","aloqa",["Beeline","Ucell","Uzmobile","M
   ["🛍","Onlayn do'konlar","xaridlar",["Uzum","Wildberries","AliExpress"]],
   ["✈️","Aviaparvozlar","sayohat",["Aviabilet","Bagaj"]],
   ["➕","Boshqa to'lovlar","boshqa",[]]];
-let payOpen=null,paySvc="";
-function payForm(name,category,list){
-  const f=el("form",null,"card pform"),chips=el("div",null,"chips");
-  for(const v of list){const b=el("button",L(v));b.type="button";b.setAttribute("aria-pressed",paySvc===v);
-    b.onclick=()=>{paySvc=v;for(const o of chips.children)o.setAttribute("aria-pressed",o===b)};chips.append(b)}
-  const other=el("input"),sum=el("input"),way=el("select"),note=el("input"),lab=el("label"),again=el("input"),ok=el("button",L("Xarajatga yozish"),"pri"),m=el("div",null,"mut");
-  other.placeholder=L("Boshqa");sum.placeholder=L("Summa");sum.inputMode="decimal";note.placeholder=L("Izoh (ixtiyoriy)");again.type="checkbox";m.setAttribute("role","status");ok.style.width="100%";
+let payOpen=null,paySvc=null;
+const svcIcon=(v,d)=>/^Elektr/.test(v)?"⚡":/^Gaz/.test(v)?"🔥":/suv/i.test(v)?"💧":v==="Issiqlik"?"♨️":v==="Chiqindi"?"🗑":v==="Uy-joy"?"🏠":d;
+// Saqlangan hisob raqamlari: xizmat bo'yicha, faqat shu telefonda
+const accounts=()=>{try{return JSON.parse(localStorage.getItem("xarajat-accounts"))||{}}catch(e){return{}}};
+const accLabel=(cat,svc)=>cat==="Mobil operatorlar"||cat==="Internet to'plamlar"?"Telefon raqami":cat==="Kommunal to'lovlar"?"Shaxsiy hisob raqami":"Shartnoma yoki hisob raqami";
+function payForm(cat,category,svc){
+  const f=el("form",null,"card pform");
+  const num=el("input"),saved=el("div",null,"chips"),sum=el("input"),way=el("select"),note=el("input"),lab=el("label"),again=el("input"),ok=el("button",L("Xarajatga yozish"),"pri"),m=el("div",null,"mut"),copy=el("button",L("Raqamni nusxalash"));
+  num.placeholder=L(accLabel(cat,svc));num.inputMode=cat==="Internet xizmatlar"||cat==="Onlayn do'konlar"?"text":"numeric";num.autocomplete="off";num.maxLength=30;
+  sum.placeholder=L("Summa");sum.inputMode="decimal";note.placeholder=L("Izoh (ixtiyoriy)");again.type="checkbox";m.setAttribute("role","status");ok.style.width="100%";copy.type="button";copy.style.marginBottom="10px";
+  const mine=accounts()[svc]||[];
+  for(const a of mine){const b=el("button",a);b.type="button";b.onclick=()=>{num.value=a};saved.append(b)}
+  if(mine.length)num.value=mine[0];
+  copy.onclick=async()=>{const v=num.value.trim();if(!v)return;try{await navigator.clipboard.writeText(v);m.textContent=L("Raqam nusxalandi. Endi Click yoki Payme'ga qo'ying.");m.className="good"}catch(e){num.select()}};
   for(const [v,t] of ways())way.append(new Option(t,v));
   lab.append(again,document.createTextNode(L("Keyingi oy eslatsin")));
   const links=el("div",null,"links");
   for(const [t,u] of [["Click'ni ochish ↗","https://my.click.uz"],["Payme'ni ochish ↗","https://payme.uz"]]){const a=el("a",L(t),"cal");a.href=u;a.target="_blank";a.rel="noopener";links.append(a)}
-  if(list.length)f.append(el("div",L("Xizmatni tanlang"),"mut"),chips);
-  f.append(other,links,sum,way,note,lab,ok,m);
-  f.onsubmit=async e=>{e.preventDefault();const p=parseAmount(sum.value),svc=other.value.trim()||(list.includes(paySvc)?L(paySvc):"")||(list.length?"":L(name));
-    if(!p||!svc){m.textContent=L("Xizmat va summani kiriting.");m.className="bad";return}
-    const text=[svc,note.value.trim()].filter(Boolean).join(" · ");ok.disabled=true;
+  f.append(el("div",L(accLabel(cat,svc)),"mut"),saved,num,copy,links,el("div",L("To'lagach, shu yerga yozib qo'ying"),"mut"),sum,way,note,lab,ok,m);
+  f.onsubmit=async e=>{e.preventDefault();const p=parseAmount(sum.value),n=num.value.trim();m.className="bad";
+    if(!p){m.textContent=L("Summani yozing.");return}
+    if(/^\d{16}$/.test(n.replace(/\s/g,""))){m.textContent=L("Bu karta raqamiga o'xshaydi. Karta raqamini yozmang.");return}
+    const name=L(svc),text=[name,n,note.value.trim()].filter(Boolean).join(" · ");ok.disabled=true;
     if(!await save(col.add({kind:"expense",amount:p.a,category,note:text,at:nowT(),...split(way.value)}),m)){ok.disabled=false;return}
+    if(n){const all=accounts();all[svc]=[n,...(all[svc]||[]).filter(a=>a!==n)].slice(0,5);try{localStorage.setItem("xarajat-accounts",JSON.stringify(all))}catch(e){}}
     if(again.checked){const d=new Date(nowT().slice(0,10)+"T00:00:00Z"),y=d.getUTCFullYear(),mo=d.getUTCMonth()+1;
       const due=new Date(Date.UTC(y,mo,Math.min(d.getUTCDate(),new Date(Date.UTC(y,mo+1,0)).getUTCDate()))).toISOString().slice(0,10);
-      await save(col.add({kind:"reminder",amount:p.a,due,note:svc,paid:false,at:nowT()}),m)}
-    ok.disabled=false;sum.value=note.value="";again.checked=false;m.textContent=L("Qo'shildi: ")+fmt(p.a)+" — "+svc;m.className="good"};
+      await save(col.add({kind:"reminder",amount:p.a,due,note:[name,n].filter(Boolean).join(" "),paid:false,at:nowT()}),m)}
+    ok.disabled=false;sum.value=note.value="";again.checked=false;m.textContent=L("Qo'shildi: ")+fmt(p.a)+" — "+name;m.className="good"};
   return f;
 }
-// render() yozuv qo'shilganda ham chaqiriladi, shuning uchun ro'yxat faqat ochish va qidirishda qayta chiziladi
+function openPay(cat,svc){payOpen=cat;paySvc=svc;$("psearch").value="";renderPays();scrollTo(0,0)}
+// render() yozuv qo'shilganda ham chaqiriladi, shuning uchun bu sahifa faqat bosilganda va qidirishda qayta chiziladi
 function renderPays(){
   const q=norm($("psearch").value).toLowerCase().trim(),box=$("plist");box.replaceChildren();
-  for(const [ic,name,category,list] of PAYS){
-    if(q&&!norm([name,L(name),...list,...list.map(L)].join(" ")).toLowerCase().includes(q))continue;
-    const b=el("button",null,"pcat");b.type="button";b.setAttribute("aria-expanded",payOpen===name);b.append(el("b",ic),el("span",L(name)));
-    b.onclick=()=>{payOpen=payOpen===name?null:name;paySvc="";renderPays()};box.append(b);
-    if(payOpen===name)box.append(payForm(name,category,list));
+  const match=(...t)=>!q||norm(t.join(" ")).toLowerCase().includes(q);
+  const row=(ic,text,fn)=>{const b=el("button",null,"pcat");b.type="button";b.append(el("b",ic),el("span",text));b.onclick=fn;box.append(b)};
+  const cur=PAYS.find(x=>x[1]===payOpen);
+  $("psearch").hidden=!!paySvc;
+  if(!cur){
+    for(const [ic,name,,list] of PAYS)if(match(name,L(name),...list,...list.map(L)))row(ic,L(name),()=>openPay(name,list.length?null:name));
+  }else{
+    const [ic,name,category,list]=cur;
+    const head=el("div",null,"phead"),back=el("button","‹");back.type="button";back.setAttribute("aria-label",L("Orqaga"));
+    back.onclick=()=>openPay(paySvc&&list.length?name:null,null);
+    head.append(back,el("b",L(paySvc||name)));box.append(head);
+    if(paySvc){box.append(payForm(name,category,paySvc));return}
+    for(const v of list)if(match(v,L(v)))row(svcIcon(v,ic),L(v),()=>openPay(name,v));
+    if(!q)row("➕",L("Boshqa"),()=>openPay(name,name));
   }
-  if(!box.children.length)box.append(el("div",L("Hech narsa topilmadi."),"card mut"));
+  if(!box.querySelector(".pcat"))box.append(el("div",L("Hech narsa topilmadi."),"card mut"));
 }
 
 function render(){
@@ -821,7 +842,7 @@ function seg(box,list,get,set){
     b.onclick=()=>{set(k);for(const o of box.children)o.setAttribute("aria-pressed",o.dataset.t===k);openId=null;show();render()};box.append(b)}
 }
 const show=()=>{for(const t of["home","pays","add","report","remind","lent","deal","goal","profile"])$(t==="add"?"add-tab":t).hidden=t!==tab};
-function go(t){tab=t;openId=null;if(t==="pays")renderPays();for(const o of $("nav").children)o.setAttribute("aria-pressed",o.dataset.t===t);show();render();scrollTo(0,0)}
+function go(t){tab=t;openId=null;if(t==="pays")openPay(null,null);for(const o of $("nav").children)o.setAttribute("aria-pressed",o.dataset.t===t);show();render();scrollTo(0,0)}
 
 let kind="expense";
 const setKind=k=>{kind=k;for(const b of $("kind").children)b.setAttribute("aria-pressed",b.dataset.k===k)};
@@ -959,7 +980,7 @@ function profile(){
     doc:id=>({update:async p=>put(rows.map(x=>x.id===id?{...x,...p}:x)),delete:async()=>put(rows.filter(x=>x.id!==id))})};
   cb=q=>{$("status").hidden=true;$("nav").hidden=false;items=q.docs.map(d=>d.data());show();render()};
   seg($("period"),[["bugun",L("Bugun")],["hafta",L("Hafta")],["oy",L("Oy")],["hammasi",L("Hammasi")]],()=>period,k=>period=k);
-  seg($("nav"),Object.entries(NAV),()=>tab,k=>{tab=k;if(k==="pays")renderPays()});
+  seg($("nav"),Object.entries(NAV),()=>tab,k=>{tab=k;if(k==="pays")openPay(null,null)});
   homeSetup();
   $("psearch").oninput=renderPays;
   $("gwarn").onclick=()=>go("goal");
@@ -1023,7 +1044,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
   function forgot(){
     const x=$("lextra"),inp=el("input");inp.placeholder=L("OCHIRISH deb yozing");inp.autocomplete="off";
     x.replaceChildren(el("div",L("Parolni tiklab bo'lmaydi. Davom etsangiz, barcha yozuvlar, kartalar, qarz va rejalar butunlay o'chadi."),"bad"),inp,
-      btn(L("Hammasini o'chirish"),()=>{if(inp.value.trim().toUpperCase()!==L("OCHIRISH"))return;localStorage.removeItem("xarajat-v1");localStorage.removeItem("xarajat-profile");localStorage.removeItem("xarajat-cash");localStorage.removeItem(KEY);location.reload()},"bad"),
+      btn(L("Hammasini o'chirish"),()=>{if(inp.value.trim().toUpperCase()!==L("OCHIRISH"))return;localStorage.removeItem("xarajat-v1");localStorage.removeItem("xarajat-profile");localStorage.removeItem("xarajat-cash");localStorage.removeItem("xarajat-accounts");localStorage.removeItem(KEY);location.reload()},"bad"),
       btn(L("Bekor qilish"),()=>show("enter")));
   }
   async function press(d){
